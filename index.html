@@ -329,7 +329,7 @@ a{color:inherit;text-decoration:none}
   <!-- Master Command Center -->
   <section class="page" id="master-dashboard">
     <div class="flex">
-      <div><h1>🌟 Master Command Center (ภาพรวมระดับองค์กร)</h1><p class="subtitle">ศูนย์บัญชาการกลาง สรุปข้อมูลเบ็ดเสร็จทุกระบบแบบ Real-time (คลิกที่แถวตารางเพื่อดูรายละเอียดหรือแก้ไข)</p></div>
+      <div><h1>🌟 Master Command Center (ภาพรวมระดับองค์กร)</h1><p class="subtitle">ศูนย์บัญชาการกลาง สรุปข้อมูลเบ็ดเสร็จทุกระบบแบบ Real-time (คลิกที่แถวตารางเพื่อดูรายละเอียด)</p></div>
     </div>
     <div class="metrics" style="margin-top:12px">
       <div class="metric" style="--accent:#2864e8"><small>โครงการทั้งหมด</small><strong id="mcTotalProjects">0</strong><small>โครงการ</small></div>
@@ -348,7 +348,7 @@ a{color:inherit;text-decoration:none}
       </div>
     </div>
     <div class="panel" style="margin-top:14px">
-      <h3>⚡ กิจกรรมและความเคลื่อนไโวล่าสุดทุกระบบ (คลิกแถวเพื่อดูรายละเอียด/แก้ไข)</h3>
+      <h3>⚡ กิจกรรมและความเคลื่อนไโวล่าสุดทุกระบบ (คลิกแถวเพื่อดูรายละเอียด)</h3>
       <div class="table-wrap" id="mcFeedTable"></div>
     </div>
   </section>
@@ -444,7 +444,7 @@ a{color:inherit;text-decoration:none}
 </dialog>
 
 <dialog class="dialog" id="statusDetailDialog">
-  <div class="dialog-head"><h2>รายละเอียดโครงการ</h2><button type="button" onclick="$('statusDetailDialog').close()">ปิด</button></div>
+  <div class="dialog-head"><h2>รายละเอียด</h2><button type="button" onclick="$('statusDetailDialog').close()">ปิด</button></div>
   <div class="dialog-body" id="statusDetailContent"></div>
   <div class="dialog-foot"><button class="primary" onclick="$('statusDetailDialog').close()">ตกลง</button></div>
 </dialog>
@@ -989,23 +989,47 @@ window.handleFeedClick=function(type, id){
   }else if(type==="Kaizen"){
     const k=kaizens.find(x=>x.id===id);
     if(k){
-      $("kId").value=k.id;$("kTitle").value=k.title||"";$("kOwner").value=k.owner||"";$("kStatus").value=k.status||"วางแผน";
-      $("kBefore").value=k.before||"";$("kAfter").value=k.after||"";$("kCost").value=k.cost||0;$("kSaving").value=k.saving||0;$("kUrl").value=k.url||"";
-      $("kaizenDialogTitle").textContent="แก้ไขงาน Kaizen";$("kaizenDialog").showModal();
+      $("statusDetailContent").innerHTML=`
+        <h3 style="margin-top:0;color:var(--bg)">💡 ${esc(k.title)}</h3>
+        <p><b>ผู้รับผิดชอบ:</b> ${esc(k.owner||"-")}</p>
+        <p><b>สถานะ:</b> <span class="badge" style="background:${k.status==='เสร็จสิ้น'?'#d1fae5':'#fef3c7'};color:${k.status==='เสร็จสิ้น'?'#065f46':'#92400e'}">${esc(k.status)}</span></p>
+        <hr style="border:0;border-top:1px solid var(--line);margin:10px 0">
+        <p><b>สภาพปัญหาเดิม (Before):</b><br>${esc(k.before||"-")}</p>
+        <p><b>แนวทางแก้ไข (After):</b><br>${esc(k.after||"-")}</p>
+        <p><b>งบประมาณลงทุน:</b> ${money(k.cost)}</p>
+        <p><b>ผลประหยัดต่อปี:</b> <span style="color:#10b981;font-weight:bold">${money(k.saving)} / ปี</span></p>
+        ${k.url?`<p><b>เอกสาร/รูปภาพ:</b> <a href="${esc(fixImageUrl(k.url))}" target="_blank" style="color:var(--blue);text-decoration:underline">🔗 เปิดดูลิงก์</a></p>`:""}
+      `;
+      $("statusDetailDialog").showModal();
     }
   }else if(type==="Prod Support"){
     const ps=prodSupports.find(x=>x.id===id);
     if(ps){
-      $("psId").value=ps.id;$("psTitle").value=ps.title||"";$("psOwner").value=ps.owner||"";$("psStatus").value=ps.status||"วางแผน";
-      $("psBefore").value=ps.before||"";$("psAfter").value=ps.after||"";$("psCost").value=ps.cost||0;$("psSaving").value=ps.saving||0;$("psUrl").value=ps.url||"";
-      $("prodSupportDialogTitle").textContent="แก้ไขงาน Production Support";$("prodSupportDialog").showModal();
+      $("statusDetailContent").innerHTML=`
+        <h3 style="margin-top:0;color:var(--bg)">🏭 ${esc(ps.title)}</h3>
+        <p><b>ผู้รับผิดชอบ:</b> ${esc(ps.owner||"-")}</p>
+        <p><b>สถานะ:</b> <span class="badge" style="background:${ps.status==='เสร็จสิ้น'?'#d1fae5':'#fef3c7'};color:${ps.status==='เสร็จสิ้น'?'#065f46':'#92400e'}">${esc(ps.status)}</span></p>
+        <hr style="border:0;border-top:1px solid var(--line);margin:10px 0">
+        <p><b>โจทย์ปัญหา (Before):</b><br>${esc(ps.before||"-")}</p>
+        <p><b>ผลงานออกแบบ/แก้ไข (After):</b><br>${esc(ps.after||"-")}</p>
+        <p><b>งบประมาณลงทุน:</b> ${money(ps.cost)}</p>
+        <p><b>ผลประหยัดต่อปี:</b> ${money(ps.saving)} / ปี</p>
+        ${ps.url?`<p><b>เอกสาร/Drawing:</b> <a href="${esc(fixImageUrl(ps.url))}" target="_blank" style="color:var(--blue);text-decoration:underline">🔗 เปิดดูเอกสาร</a></p>`:""}
+      `;
+      $("statusDetailDialog").showModal();
     }
   }else if(type==="OPL"){
     const o=opls.find(x=>x.id===id);
     if(o){
-      $("oplId").value=o.id;$("oplTitle").value=o.title||"";$("oplCategory").value=o.category||"ความปลอดภัย";
-      $("oplAuthor").value=o.author||"";$("oplUrl").value=o.url||"";$("oplDesc").value=o.desc||"";
-      $("oplDialogTitle").textContent="แก้ไขใบความรู้ OPL";$("oplDialog").showModal();
+      $("statusDetailContent").innerHTML=`
+        <h3 style="margin-top:0;color:var(--bg)">📌 ${esc(o.title)}</h3>
+        <p><b>หมวดหมู่:</b> <span class="badge" style="background:#e0f2fe;color:#0369a1">${esc(o.category)}</span></p>
+        <p><b>ผู้จัดทำ:</b> ${esc(o.author||"-")}</p>
+        <hr style="border:0;border-top:1px solid var(--line);margin:10px 0">
+        <p><b>สาระสำคัญ:</b><br>${esc(o.desc||"-")}</p>
+        ${o.url?`<p><b>เอกสาร/รูปภาพ OPL:</b> <a href="${esc(fixImageUrl(o.url))}" target="_blank" style="color:var(--blue);text-decoration:underline">🔗 เปิดดู OPL</a></p>`:""}
+      `;
+      $("statusDetailDialog").showModal();
     }
   }
 };
