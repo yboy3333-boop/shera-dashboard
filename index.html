@@ -141,7 +141,8 @@ a{color:inherit;text-decoration:none}
     <button class="tab" data-page="files">Document Repository</button>
     <button class="tab" data-page="kaizen">💡 Kaizen Projects</button>
     <button class="tab" data-page="opl">📌 OPL Management</button>
-    <button class="tab" data-page="prod-support" style="border-left:2px solid var(--blue)">🏭 Production Support</button>
+    <button class="tab" data-page="prod-support">🏭 Production Support</button>
+    <button class="tab" data-page="master-dashboard" style="background:linear-gradient(135deg,#f59e0b,#d97706);color:white;font-weight:bold;border:0">🌟 Master Command Center</button>
   </nav>
 
   <!-- Executive Dashboard -->
@@ -295,7 +296,7 @@ a{color:inherit;text-decoration:none}
     </div>
   </section>
 
-  <!-- Production Support (งานสนับสนุนการผลิต / ออกแบบ Pallet & ไลน์ผลิต) -->
+  <!-- Production Support -->
   <section class="page" id="prod-support">
     <div class="flex">
       <div><h1>🏭 งานสนับสนุนการผลิต (Production Support)</h1><p class="subtitle">จัดการและติดตามงานปรับปรุงไลน์ผลิต งานออกแบบ Pallet และเพิ่มประสิทธิภาพการปฏิบัติงาน</p></div>
@@ -322,6 +323,33 @@ a{color:inherit;text-decoration:none}
     <div class="panel" style="margin-top:14px">
       <h3>รายการงาน Production Support ทั้งหมด</h3>
       <div class="table-wrap" id="prodTable"></div>
+    </div>
+  </section>
+
+  <!-- Master Command Center -->
+  <section class="page" id="master-dashboard">
+    <div class="flex">
+      <div><h1>🌟 Master Command Center (ภาพรวมระดับองค์กร)</h1><p class="subtitle">ศูนย์บัญชาการกลาง สรุปข้อมูลเบ็ดเสร็จทุกระบบแบบ Real-time (คลิกที่แถวตารางเพื่อดูรายละเอียดหรือแก้ไข)</p></div>
+    </div>
+    <div class="metrics" style="margin-top:12px">
+      <div class="metric" style="--accent:#2864e8"><small>โครงการทั้งหมด</small><strong id="mcTotalProjects">0</strong><small>โครงการ</small></div>
+      <div class="metric" style="--accent:#10b981"><small>งาน Kaizen สะสม</small><strong id="mcTotalKaizen">0</strong><small>เรื่อง</small></div>
+      <div class="metric" style="--accent:#f59e0b"><small>งาน Production Support</small><strong id="mcTotalProd">0</strong><small>งาน</small></div>
+      <div class="metric" style="--accent:#8b5cf6"><small>คลังความรู้ OPL</small><strong id="mcTotalOpl">0</strong><small>แผ่น</small></div>
+    </div>
+    <div class="grid" style="margin-top:14px">
+      <div class="panel">
+        <h3 style="color:#f59e0b">💰 สรุปงบประมาณและผลประหยัดรวมทั้งโรงงาน</h3>
+        <div class="summary" id="mcFinancialSummary" style="margin-top:8px"></div>
+      </div>
+      <div class="panel">
+        <h3 style="color:#2864e8">📊 สรุปภาพรวมสถานะการดำเนินงาน</h3>
+        <div class="summary" id="mcStatusSummary" style="margin-top:8px"></div>
+      </div>
+    </div>
+    <div class="panel" style="margin-top:14px">
+      <h3>⚡ กิจกรรมและความเคลื่อนไโวล่าสุดทุกระบบ (คลิกแถวเพื่อดูรายละเอียด/แก้ไข)</h3>
+      <div class="table-wrap" id="mcFeedTable"></div>
     </div>
   </section>
 </main>
@@ -395,7 +423,6 @@ a{color:inherit;text-decoration:none}
   </form>
 </dialog>
 
-<!-- Dialog Production Support -->
 <dialog class="dialog" id="prodSupportDialog">
   <form id="prodSupportForm">
     <div class="dialog-head"><h2 id="prodSupportDialogTitle">เพิ่มงาน Production Support</h2><button type="button" onclick="$('prodSupportDialog').close()">ปิด</button></div>
@@ -915,6 +942,74 @@ function renderProdSupport(){
   </tr>`).join("")}</tbody></table>`:'<div class="empty">ยังไม่มีงาน Production Support ในระบบ</div>';
 }
 
+function renderMasterDashboard(){
+  $("mcTotalProjects").textContent=projects.length;
+  $("mcTotalKaizen").textContent=kaizens.length;
+  $("mcTotalProd").textContent=prodSupports.length;
+  $("mcTotalOpl").textContent=opls.length;
+
+  const totalProjBudget=projects.reduce((s,p)=>s+(Number(p.budget)||0),0);
+  const totalKaizenSaving=kaizens.reduce((s,k)=>s+(Number(k.saving)||0),0);
+  const totalProdCost=prodSupports.reduce((s,ps)=>s+(Number(ps.cost)||0),0);
+
+  $("mcFinancialSummary").innerHTML=`
+    <p><b>งบประมาณโครงการหลักรวม:</b> ${money(totalProjBudget)}</p>
+    <p><b>งบลงทุนงาน Production Support:</b> ${money(totalProdCost)}</p>
+    <p><b>ผลประหยัดรวมจากงาน Kaizen:</b> <span style="color:#10b981;font-weight:bold">${money(totalKaizenSaving)} / ปี</span></p>
+  `;
+
+  const totalActiveProj=projects.filter(p=>Number(p.status)===5).length;
+  const totalDoneKaizen=kaizens.filter(k=>k.status==="เสร็จสิ้น").length;
+  const totalDoneProd=prodSupports.filter(ps=>ps.status==="เสร็จสิ้น").length;
+
+  $("mcStatusSummary").innerHTML=`
+    <p><b>โครงการกำลังดำเนินการ:</b> ${totalActiveProj} / ${projects.length} โครงการ</p>
+    <p><b>งาน Kaizen ที่เสร็จสิ้น:</b> ${totalDoneKaizen} / ${kaizens.length} เรื่อง</p>
+    <p><b>งาน Production Support เสร็จสิ้น:</b> ${totalDoneProd} / ${prodSupports.length} งาน</p>
+  `;
+
+  const allItems=[
+    ...projects.map(p=>({id:p.id, type:'โครงการหลัก', title:p.name, date:p.updatedAt||p.startDate||'-', status:STATUSES[Number(p.status)]||'-'})),
+    ...kaizens.map(k=>({id:k.id, type:'Kaizen', title:k.title, date:k.updatedAt||'-', status:k.status})),
+    ...prodSupports.map(ps=>({id:ps.id, type:'Prod Support', title:ps.title, date:ps.updatedAt||'-', status:ps.status})),
+    ...opls.map(o=>({id:o.id, type:'OPL', title:o.title, date:o.updatedAt||'-', status:o.category}))
+  ].sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,10);
+
+  $("mcFeedTable").innerHTML=allItems.length?`<table><thead><tr><th>ประเภทระบบ</th><th>ชื่องาน / หัวข้อ</th><th>สถานะ / หมวดหมู่</th><th>วันที่อัปเดต</th></tr></thead><tbody>${allItems.map(it=>`<tr style="cursor:pointer" onclick="handleFeedClick('${esc(it.type)}','${esc(it.id)}')">
+    <td><span class="badge" style="background:#e0f2fe;color:#0369a1">${esc(it.type)}</span></td>
+    <td><b>${esc(it.title)}</b></td>
+    <td>${esc(it.status)}</td>
+    <td>${esc(it.date.slice(0,10))}</td>
+  </tr>`).join("")}</tbody></table>`:'<div class="empty">ยังไม่มีความเคลื่อนไหวในระบบ</div>';
+}
+
+window.handleFeedClick=function(type, id){
+  if(type==="โครงการหลัก"){
+    openStatusModal(id);
+  }else if(type==="Kaizen"){
+    const k=kaizens.find(x=>x.id===id);
+    if(k){
+      $("kId").value=k.id;$("kTitle").value=k.title||"";$("kOwner").value=k.owner||"";$("kStatus").value=k.status||"วางแผน";
+      $("kBefore").value=k.before||"";$("kAfter").value=k.after||"";$("kCost").value=k.cost||0;$("kSaving").value=k.saving||0;$("kUrl").value=k.url||"";
+      $("kaizenDialogTitle").textContent="แก้ไขงาน Kaizen";$("kaizenDialog").showModal();
+    }
+  }else if(type==="Prod Support"){
+    const ps=prodSupports.find(x=>x.id===id);
+    if(ps){
+      $("psId").value=ps.id;$("psTitle").value=ps.title||"";$("psOwner").value=ps.owner||"";$("psStatus").value=ps.status||"วางแผน";
+      $("psBefore").value=ps.before||"";$("psAfter").value=ps.after||"";$("psCost").value=ps.cost||0;$("psSaving").value=ps.saving||0;$("psUrl").value=ps.url||"";
+      $("prodSupportDialogTitle").textContent="แก้ไขงาน Production Support";$("prodSupportDialog").showModal();
+    }
+  }else if(type==="OPL"){
+    const o=opls.find(x=>x.id===id);
+    if(o){
+      $("oplId").value=o.id;$("oplTitle").value=o.title||"";$("oplCategory").value=o.category||"ความปลอดภัย";
+      $("oplAuthor").value=o.author||"";$("oplUrl").value=o.url||"";$("oplDesc").value=o.desc||"";
+      $("oplDialogTitle").textContent="แก้ไขใบความรู้ OPL";$("oplDialog").showModal();
+    }
+  }
+};
+
 function renderBoq(){
   const project=projects.find(p=>p.id===selectedProjectId);
   if(!project){$("boqContent").innerHTML='<div class="empty">เพิ่มโครงการก่อนจึงจะจัดทำ BOQ ได้</div>';return}
@@ -981,6 +1076,7 @@ function renderAll(){
   renderKaizen();
   renderOpl();
   renderProdSupport();
+  renderMasterDashboard();
   $("projectsTable").innerHTML=projectTable(projects);
   renderBoq();
   renderTor();
