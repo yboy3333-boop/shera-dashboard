@@ -3,35 +3,40 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SHERA | Project Dashboard</title>
+<title>SHERA | Project & Kaizen Dashboard</title>
 <style>
 :root{
-  --green:#15966f;--green-dark:#087451;--blue:#2864e8;
-  --ink:#172b45;--muted:#687b90;--line:#dce5ed;
-  --orange:#f59e0b;--purple:#8b5cf6;--teal:#06a6a6;
-  --red:#d94848;--white:#fff
+  --bg:#15966f;--bg-dark:#087451;--panel:#fff;--ink:#172b45;--muted:#687b90;--line:#dce5ed;--header-text:#fff;
+  --blue:#2864e8;--orange:#f59e0b;--purple:#8b5cf6;--red:#d94848;--success:#10b981;--accent:#15966f;
+}
+[data-theme="dark"]{
+  --bg:#0f172a;--bg-dark:#1e293b;--panel:#1e293b;--ink:#f8fafc;--muted:#94a3b8;--line:#334155;--header-text:#f8fafc;
+}
+[data-theme="wood"]{
+  --bg:#78350f;--bg-dark:#451a03;--panel:#fffbeb;--ink:#292524;--muted:#78716c;--line:#e7e5e4;--header-text:#fef3c7;--accent:#d97706;
 }
 *{box-sizing:border-box}
-body{margin:0;background:var(--green);color:var(--ink);font-family:Arial,"Noto Sans Thai",sans-serif}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,"Noto Sans Thai",sans-serif;transition:background .3s,color .3s}
 button,input,select,textarea{font:inherit}
-button{border:1px solid var(--line);background:white;color:var(--ink);padding:8px 11px;border-radius:8px;cursor:pointer}
-button:hover{filter:brightness(.97)}
+button{border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:8px 11px;border-radius:8px;cursor:pointer}
+button:hover{filter:brightness(.95)}
 button.primary{background:var(--blue);border-color:var(--blue);color:white}
-button.dark{background:var(--green-dark);border-color:var(--green-dark);color:white}
+button.dark{background:var(--bg-dark);border-color:var(--bg-dark);color:white}
 button.danger{color:#b83232;border-color:#efbaba}
 button.small{padding:5px 8px;font-size:12px}
-header{max-width:1500px;margin:auto;padding:15px 22px;color:white;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:1px solid #ffffff44}
-.brand{font-size:28px;font-weight:900;font-style:italic;letter-spacing:1px}
+header{max-width:1500px;margin:auto;padding:15px 22px;color:var(--header-text);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:1px solid rgba(255,255,255,0.2)}
+.brand{font-size:26px;font-weight:900;font-style:italic;letter-spacing:1px}
 .brand small{display:block;font-size:10px;font-weight:400;font-style:normal;margin-top:3px;letter-spacing:0.5px}
 .actions,.tabs,.flex{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .flex{justify-content:space-between}
 main{max-width:1500px;margin:auto;padding:13px 22px 30px}
 .tabs{margin:4px 0 12px}
-.tab.active{background:#eaf8f2;border-color:#a8d8c4;color:var(--green-dark);font-weight:bold}
+.tab{background:var(--panel);border-color:var(--line);color:var(--ink)}
+.tab.active{background:var(--bg-dark);border-color:var(--line);color:white;font-weight:bold}
 .page{display:none}.page.active{display:block}
 h1{font-size:22px;margin:0 0 3px}h2{font-size:18px;margin:0 0 10px}h3{font-size:15px;margin:0 0 7px}
-.subtitle{color:#eafff5;margin:0 0 13px;font-size:13px}
-.panel,.metric{background:white;border:1px solid var(--line);border-radius:13px;padding:14px;margin:10px 0}
+.subtitle{opacity:.9;margin:0 0 13px;font-size:13px}
+.panel,.metric{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:14px;margin:10px 0}
 .filters{display:grid;grid-template-columns:1fr 1fr 1.5fr;gap:10px}
 .metrics{display:grid;grid-template-columns:repeat(4,minmax(140px,1fr));gap:9px}
 .metric{position:relative;overflow:hidden;padding:13px 15px;margin:0}
@@ -41,59 +46,59 @@ h1{font-size:22px;margin:0 0 3px}h2{font-size:18px;margin:0 0 10px}h3{font-size:
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .chart-panel{min-height:230px}
 label{display:block;font-size:12px;font-weight:bold;margin:0 0 5px}
-input,select,textarea{width:100%;border:1px solid #cbd6e2;border-radius:8px;padding:9px;background:white;color:var(--ink)}
+input,select,textarea{width:100%;border:1px solid var(--line);border-radius:8px;padding:9px;background:var(--panel);color:var(--ink)}
 textarea{min-height:90px;resize:vertical}
 .muted{font-size:12px;color:var(--muted)}
 .table-wrap{overflow:auto}
 table{width:100%;border-collapse:collapse;margin-top:8px}
 th,td{padding:8px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
-th{background:#f5f8fa;font-size:12px;white-space:nowrap}
+th{background:rgba(0,0,0,0.03);font-size:12px;white-space:nowrap}
 td{font-size:12px}
 .badge{display:inline-block;border-radius:20px;padding:4px 8px;font-size:11px;white-space:normal}
+.badge-success{background:#d1fae5;color:#065f46;font-weight:bold}
+.badge-danger{background:#fee2e2;color:#991b1b;font-weight:bold}
 .bar-row{display:grid;grid-template-columns:minmax(110px,200px) 1fr 30px;gap:8px;align-items:center;margin:11px 0;font-size:12px}
-.bar-bg{height:13px;background:#edf1f4;border-radius:20px;overflow:hidden;cursor:pointer}
-.bar{height:100%;background:var(--green);border-radius:20px}
+.bar-bg{height:13px;background:var(--line);border-radius:20px;overflow:hidden}
+.bar{height:100%;background:var(--blue);border-radius:20px}
 .donut-wrap{display:flex;align-items:center;gap:20px;flex-wrap:wrap;padding:10px}
 .donut{width:155px;height:155px;border-radius:50%;position:relative;flex:none}
-.donut:after{content:"";position:absolute;inset:27%;background:white;border-radius:50%}
+.donut:after{content:"";position:absolute;inset:27%;background:var(--panel);border-radius:50%}
 .donut-center{position:absolute;inset:0;z-index:1;display:flex;align-items:center;justify-content:center;flex-direction:column;font-size:21px;font-weight:bold}
 .donut-center small{font-size:11px;color:var(--muted);font-weight:normal}
 .legend{display:grid;gap:6px;font-size:11px}
 .legend-item{display:flex;align-items:center;gap:6px}
 .dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none}
-.progress{height:7px;background:#e9eef2;border-radius:20px;overflow:hidden;min-width:80px;cursor:pointer}
-.progress span{height:100%;display:block;background:var(--green)}
+.progress{height:7px;background:var(--line);border-radius:20px;overflow:hidden;min-width:80px}
+.progress span{height:100%;display:block;background:var(--blue)}
 .empty{text-align:center;color:var(--muted);padding:20px}
 .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
 .form-grid .wide{grid-column:1/-1}
 .section{border-top:1px solid var(--line);margin-top:15px;padding-top:14px}
-.summary{background:#f6f9fb;border:1px solid var(--line);border-radius:9px;padding:11px;line-height:1.9}
-.notice{background:#fff8e7;color:#70500a;border:1px solid #f2d99b;padding:9px 11px;border-radius:8px;font-size:12px}
+.summary{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:11px;line-height:1.9}
+.notice{background:rgba(245,158,11,0.1);color:var(--ink);border:1px solid var(--line);padding:9px 11px;border-radius:8px;font-size:12px}
 a{color:inherit;text-decoration:none}
-.dialog{width:min(500px,calc(100% - 20px));border:0;border-radius:14px;padding:0}
-.dialog::backdrop{background:#071b26aa}
+.dialog{width:min(500px,calc(100% - 20px));background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:0}
+.dialog::backdrop{background:#000000bb}
 .dialog-head,.dialog-foot{padding:13px 17px;display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--line)}
 .dialog-foot{justify-content:flex-end;border-bottom:0;border-top:1px solid var(--line)}
 .dialog-body{padding:16px 17px;line-height:1.8}
 #toast{display:none;position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:10;background:#14253d;color:white;padding:10px 14px;border-radius:9px;max-width:90vw}
-#authGate{display:flex;position:fixed;inset:0;z-index:99999;background:#f3f7f5;align-items:center;justify-content:center;padding:20px}
-.auth-card{width:min(420px,100%);background:white;padding:24px;border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 40px #172b4520}
-.auth-card h2{margin-bottom:6px}
-.auth-card p{color:var(--muted);font-size:13px}
-.auth-card button{width:100%;padding:11px}
-#loginError{color:#b83232;min-height:18px}
+#authGate{display:flex;position:fixed;inset:0;z-index:99999;background:var(--bg);align-items:center;justify-content:center;padding:20px}
+.auth-card{width:min(420px,100%);background:var(--panel);color:var(--ink);padding:24px;border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,0.2)}
 .thumb-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px;margin-top:10px}
-.thumb{border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#f8fafc;padding:6px;text-align:center}
+.thumb{border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--panel);padding:6px;text-align:center}
 .thumb img{width:100%;height:90px;object-fit:cover;border-radius:4px;cursor:pointer}
-.thumb img:hover{opacity:.9}
-.v-chart{display:flex;align-items:flex-end;gap:8px;height:200px;padding:20px 10px 10px;border-bottom:2px solid var(--line);margin-top:10px;overflow-x:auto}
-.v-col{flex:1;display:flex;flex-direction:column;align-items:center;height:100%;justify-content:flex-end;min-width:45px}
-.v-bar{width:100%;max-width:36px;background:var(--blue);border-radius:4px 4px 0 0;position:relative;transition:height .3s}
-.v-num{font-size:11px;font-weight:bold;margin-bottom:4px;color:var(--ink)}
-.v-label{font-size:11px;color:var(--muted);margin-top:6px;white-space:nowrap;text-align:center}
+.v-chart{display:flex;align-items:flex-end;gap:12px;height:220px;padding:20px 10px 10px;border-bottom:2px solid var(--line);margin-top:10px;overflow-x:auto}
+.v-col{flex:1;display:flex;flex-direction:column;align-items:center;height:100%;justify-content:flex-end;min-width:65px}
+.v-bar{width:100%;max-width:40px;background:var(--blue);border-radius:4px 4px 0 0;position:relative;transition:height .3s}
+.v-num{font-size:12px;font-weight:bold;margin-bottom:6px;color:var(--ink)}
+.v-label{font-size:11px;color:var(--muted);margin-top:8px;white-space:nowrap;text-align:center}
+#lightboxModal{width:min(800px,calc(100% - 30px));background:transparent;border:0;padding:0;overflow:hidden}
+.lightbox-content{position:relative;background:var(--panel);color:var(--ink);border-radius:12px;overflow:hidden;text-align:center;padding:15px}
+.lightbox-content img{max-width:100%;max-height:75vh;object-fit:contain;border-radius:8px}
 </style>
 </head>
-<body>
+<body data-theme="green">
 
 <div id="authGate">
   <form id="loginForm" class="auth-card">
@@ -109,13 +114,18 @@ a{color:inherit;text-decoration:none}
 </div>
 
 <header>
-  <div class="brand">SHERA<small>FACILITY IMPROVEMENT · PROJECT DASHBOARD</small></div>
+  <div class="brand">SHERA<small>FACILITY IMPROVEMENT · PROJECT & KAIZEN DASHBOARD</small></div>
   <div class="actions head-actions">
-    <div style="display:flex;align-items:center;gap:6px;background:rgba(255,255,255,0.15);padding:5px 12px;border-radius:8px">
-      <span id="authUser" style="font-size:12px;color:#eafff5"></span>
-      <button id="signOutButton" type="button" class="small" style="background:transparent;border:0;color:white;cursor:pointer;padding:2px 4px">Sign Out</button>
+    <div style="display:flex;align-items:center;gap:6px;background:rgba(0,0,0,0.15);padding:5px 12px;border-radius:8px">
+      <span id="authUser" style="font-size:12px"></span>
+      <button id="signOutButton" type="button" class="small" style="background:transparent;border:0;color:inherit;cursor:pointer;padding:2px 4px">Sign Out</button>
     </div>
-    <button id="exportCsv" class="small">Export BOQ CSV</button>
+    <select id="themeSelector" style="width:auto;padding:5px 10px;font-size:12px">
+      <option value="green">🟢 SHERA Green</option>
+      <option value="dark">🌙 Dark Mode</option>
+      <option value="wood">🪵 Warm Wood</option>
+    </select>
+    <button id="exportCsv" class="small">Export CSV</button>
     <button class="dark small" id="exportPpt">Export PPT</button>
     <button class="primary" id="addProject">＋ Add Project</button>
   </div>
@@ -129,11 +139,14 @@ a{color:inherit;text-decoration:none}
     <button class="tab" data-page="boq">BOQ & Estimation</button>
     <button class="tab" data-page="tor">TOR & Specifications</button>
     <button class="tab" data-page="files">Document Repository</button>
+    <button class="tab" data-page="kaizen">💡 Kaizen Projects</button>
+    <button class="tab" data-page="opl">📌 OPL Management</button>
   </nav>
 
+  <!-- Executive Dashboard -->
   <section class="page active" id="dashboard">
     <div class="flex">
-      <div><h1>ภาพรวมโครงการ (Executive Dashboard)</h1><p class="subtitle">ศูนย์รวมข้อมูลสรุปสถานะ หมวดหมู่ งบประมาณ และยอด BOQ ของทุกโครงการเพื่อประกอบการตัดสินใจของผู้บริหาร</p></div>
+      <div><h1>ภาพรวมโครงการ (Executive Dashboard)</h1><p class="subtitle">ศูนย์รวมข้อมูลสรุปสถานะ หมวดหมู่ งบประมาณ และยอด BOQ</p></div>
       <button id="clearFilters">ล้างตัวกรอง</button>
     </div>
     <div class="panel filters">
@@ -142,22 +155,23 @@ a{color:inherit;text-decoration:none}
       <div><label for="search">ค้นหาโครงการ</label><input id="search" placeholder="ชื่อโครงการ พื้นที่ หรือผู้รับผิดชอบ"></div>
     </div>
     <div class="metrics">
-      <div class="metric"><small>โครงการทั้งหมด</small><strong id="kProjects">0</strong><small>ตามตัวกรองที่เลือก</small></div>
-      <div class="metric" style="--accent:#2864e8"><small>งบประมาณรวม</small><strong id="kBudget">฿0</strong><small>งบประมาณของโครงการ</small></div>
-      <div class="metric" style="--accent:#8b5cf6"><small>ยอด BOQ รวม</small><strong id="kBOQ">฿0</strong><small>รวมทุกรายการ</small></div>
-      <div class="metric" style="--accent:#f59e0b"><small>กำลังดำเนินการ</small><strong id="kActive">0</strong><small>สถานะดำเนินงานก่อสร้าง</small></div>
+      <div class="metric"><small>โครงการทั้งหมด</small><strong id="kProjects">0</strong><small>โครงการ</small></div>
+      <div class="metric" style="--accent:#2864e8"><small>งบประมาณรวม</small><strong id="kBudget">฿0</strong><small>บาท</small></div>
+      <div class="metric" style="--accent:#8b5cf6"><small>ยอด BOQ รวม</small><strong id="kBOQ">฿0</strong><small>บาท</small></div>
+      <div class="metric" style="--accent:#f59e0b"><small>กำลังดำเนินการ</small><strong id="kActive">0</strong><small>โครงการ</small></div>
     </div>
     <div class="grid">
-      <div class="panel chart-panel"><h3>สัดส่วนโครงการตามสถานะ</h3><p class="muted">จำนวนโครงการในแต่ละขั้นตอนการดำเนินงาน</p><div id="statusChart"></div></div>
-      <div class="panel chart-panel"><h3>จำนวนโครงการตามหมวดหมู่</h3><p class="muted">จำนวนโครงการแยกตามประเภทงานปรับปรุงและพัฒนา</p><div id="categoryChart"></div></div>
+      <div class="panel chart-panel"><h3>สัดส่วนโครงการตามสถานะ</h3><div id="statusChart"></div></div>
+      <div class="panel chart-panel"><h3>จำนวนโครงการตามหมวดหมู่</h3><div id="categoryChart"></div></div>
     </div>
-    <div class="panel"><h3>งบประมาณเทียบยอด BOQ</h3><p class="muted">สีน้ำเงิน = งบประมาณโครงการ · สีเขียว = ยอด BOQ รวมจากการถอดแบบ</p><div id="budgetChart"></div></div>
+    <div class="panel"><h3>งบประมาณเทียบยอด BOQ</h3><div id="budgetChart"></div></div>
     <div class="panel">
       <div class="flex"><h3>รายการโครงการล่าสุด</h3><button id="showAllProjects">ดูโครงการทั้งหมด</button></div>
       <div class="table-wrap" id="dashboardTable"></div>
     </div>
   </section>
 
+  <!-- Annual Master Plan -->
   <section class="page" id="yearly">
     <div class="flex">
       <div><h1>แผนงานประจำปี (Annual Master Plan)</h1><p class="subtitle">สรุปภาพรวมจำนวนโครงการ งบประมาณ และยอด BOQ รายเดือน / รายไตรมาส</p></div>
@@ -169,60 +183,119 @@ a{color:inherit;text-decoration:none}
     </div>
     <div class="metrics" style="margin-top:12px">
       <div class="metric"><small>โครงการในปีนี้</small><strong id="yProjects">0</strong><small>โครงการ</small></div>
-      <div class="metric" style="--accent:#2864e8"><small>งบประมาณรวมทั้งปี</small><strong id="yBudget">฿0</strong><small>บาท</small></div>
+      <div class="metric" style="--accent:#2864e8"><small>งบรวมทั้งปี</small><strong id="yBudget">฿0</strong><small>บาท</small></div>
       <div class="metric" style="--accent:#8b5cf6"><small>ยอด BOQ รวมทั้งปี</small><strong id="yBOQ">฿0</strong><small>บาท</small></div>
-      <div class="metric" style="--accent:#f59e0b"><small>ช่วงเวลาที่มีงานมากที่สุด</small><strong id="yPeakMonth">-</strong><small>รอบเวลา</small></div>
+      <div class="metric" style="--accent:#f59e0b"><small>ช่วงพีคที่สุด</small><strong id="yPeakMonth">-</strong><small>รอบเวลา</small></div>
     </div>
-
-    <!-- กราฟแท่งแนวตั้งแสดงจำนวนงานโครงการ (รายเดือน / รายไตรมาส) พร้อมตัวเลข -->
     <div class="panel" style="margin-top:14px">
-      <h3 id="chartTitle">📊 กราฟแสดงจำนวนโครงการในแต่ละเดือน (มกราคม - ธันวาคม)</h3>
-      <p class="muted">แสดงสถิติปริมาณงานโครงการพร้อมตัวเลขกำกับบนแท่งกราฟ</p>
+      <h3 id="chartTitle">📊 กราฟแสดงจำนวนโครงการในแต่ละเดือน</h3>
       <div id="verticalProjectChart"></div>
     </div>
-
     <div class="panel chart-panel" style="margin-top:14px">
-      <h3 id="lineChartTitle">กราฟแสดงงบประมาณเทียบยอด BOQ รายเดือน (มกราคม - ธันวาคม)</h3>
-      <p class="muted">สีน้ำเงิน = งบประมาณรวมทั้งสิ้น · สีเขียว = ยอด BOQ รวมทั้งสิ้น</p>
+      <h3 id="lineChartTitle">กราฟงบประมาณเทียบยอด BOQ รายเดือน</h3>
       <div id="yearlyChart" style="margin-top:10px"></div>
     </div>
-
     <div class="panel" style="margin-top:14px">
-      <h3 id="tableTitle">สรุปผลการดำเนินงานรายเดือนและกราฟเปรียบเทียบรายโครงการ</h3>
+      <h3 id="tableTitle">สรุปผลการดำเนินงาน</h3>
       <div class="table-wrap" id="yearlyTable"></div>
     </div>
   </section>
 
+  <!-- Project Register -->
   <section class="page" id="projects">
     <div class="flex">
-      <div><h1>ทะเบียนโครงการ (Project Register)</h1><p class="subtitle">ฐานข้อมูลหลักของโครงการทั้งหมด พร้อมลิงก์เชื่อมโยงไปยังระบบ BOQ, TOR และคลังเอกสาร</p></div>
+      <div><h1>ทะเบียนโครงการ (Project Register)</h1><p class="subtitle">ฐานข้อมูลหลักของโครงการทั้งหมด</p></div>
       <button class="primary" id="addProject2">＋ Add Project</button>
     </div>
     <div class="panel"><div class="table-wrap" id="projectsTable"></div></div>
   </section>
 
+  <!-- BOQ & Estimation -->
   <section class="page" id="boq">
     <div class="flex">
-      <div><h1>รายการประมาณราคา (BOQ & Estimation)</h1><p class="subtitle">จัดการรายการวัสดุ ปริมาณงาน และคำนวณต้นทุนรวมของโครงการ</p></div>
+      <div><h1>รายการประมาณราคา (BOQ & Estimation)</h1><p class="subtitle">จัดการรายการวัสดุ ปริมาณงาน และคำนวณต้นทุนรวม</p></div>
     </div>
     <div class="panel"><label for="boqProject">เลือกโครงการ</label><select id="boqProject"></select><div id="boqContent"></div></div>
   </section>
 
+  <!-- TOR & Specifications -->
   <section class="page" id="tor">
     <div class="flex">
-      <div><h1>ขอบเขตงาน (TOR & Specifications)</h1><p class="subtitle">กำหนดขอบเขตงาน คุณสมบัติผู้รับจ้าง มาตรฐานวัสดุ และเงื่อนไขการส่งมอบงาน</p></div>
+      <div><h1>ขอบเขตงาน (TOR & Specifications)</h1><p class="subtitle">กำหนดขอบเขตงานและเงื่อนไขการส่งมอบ</p></div>
     </div>
     <div class="panel"><label for="torProject">เลือกโครงการ</label><select id="torProject"></select><div id="torContent"></div></div>
   </section>
 
+  <!-- Document Repository -->
   <section class="page" id="files">
     <div class="flex">
-      <div><h1>คลังเอกสารและรูปภาพ (Document Repository)</h1><p class="subtitle">ศูนย์รวมจัดเก็บเอกสารสำคัญของโครงการ และรูปถ่ายหน้างาน (คลิกลิงก์เพื่อเปิดเอกสาร หรือคลิกรูปเพื่อดูภาพขนาดใหญ่)</p></div>
+      <div><h1>คลังเอกสารและรูปภาพ (Document Repository)</h1><p class="subtitle">ศูนย์รวมจัดเก็บเอกสารและรูปถ่ายหน้างาน (รองรับลิงก์ Google Drive)</p></div>
     </div>
     <div class="panel"><label for="fileProject">เลือกโครงการ</label><select id="fileProject"></select><div id="fileContent"></div></div>
   </section>
+
+  <!-- Kaizen Projects (Master Plan Style Analytics) -->
+  <section class="page" id="kaizen">
+    <div class="flex">
+      <div><h1>💡 งานไคเซ็น (Kaizen Projects)</h1><p class="subtitle">จัดการและติดตามโปรเจกต์ปรับปรุงกระบวนการ ผลประหยัด และวิเคราะห์สถิติประจำปี</p></div>
+      <div class="actions">
+        <div><label for="kaizenYear" style="display:inline-block;margin-right:6px">เลือกปี</label><select id="kaizenYear" style="width:90px;display:inline-block"></select></div>
+        <div><label for="kaizenViewMode" style="display:inline-block;margin-right:6px">มุมมอง</label><select id="kaizenViewMode" style="width:110px;display:inline-block"><option value="monthly">รายเดือน</option><option value="quarterly">รายไตรมาส</option></select></div>
+        <button class="primary" id="addKaizenBtn">＋ เพิ่มงาน Kaizen</button>
+      </div>
+    </div>
+    <div class="metrics" style="margin-top:12px">
+      <div class="metric"><small>Kaizen ทั้งหมดในปีนี้</small><strong id="kKaizenCount">0</strong><small>เรื่อง</small></div>
+      <div class="metric" style="--accent:#10b981"><small>เสร็จสิ้น</small><strong id="kKaizenDone">0</strong><small>เรื่อง</small></div>
+      <div class="metric" style="--accent:#2864e8"><small>กำลังดำเนินการ</small><strong id="kKaizenActive">0</strong><small>เรื่อง</small></div>
+      <div class="metric" style="--accent:#f59e0b"><small>ผลประหยัดรวม</small><strong id="kKaizenSaving">฿0</strong><small>บาท/ปี</small></div>
+    </div>
+    <div class="panel" style="margin-top:14px">
+      <h3 id="kaizenChartTitle">📊 กราฟแสดงจำนวนงาน Kaizen ในแต่ละเดือน</h3>
+      <div id="kaizenVerticalChart"></div>
+    </div>
+    <div class="panel" style="margin-top:14px">
+      <h3 id="kaizenTableTitle">สรุปผลการดำเนินงาน Kaizen</h3>
+      <div class="table-wrap" id="kaizenSummaryTable"></div>
+    </div>
+    <div class="panel" style="margin-top:14px">
+      <h3>รายการ Kaizen ทั้งหมด</h3>
+      <div class="table-wrap" id="kaizenTable"></div>
+    </div>
+  </section>
+
+  <!-- OPL Management (Master Plan Style Analytics) -->
+  <section class="page" id="opl">
+    <div class="flex">
+      <div><h1>📌 คลังใบความรู้ One Point Lesson (OPL)</h1><p class="subtitle">ศูนย์รวมใบความรู้มาตรฐานการทำงาน ความปลอดภัย และวิเคราะห์สถิติประจำปี</p></div>
+      <div class="actions">
+        <div><label for="oplYear" style="display:inline-block;margin-right:6px">เลือกปี</label><select id="oplYear" style="width:90px;display:inline-block"></select></div>
+        <div><label for="oplViewMode" style="display:inline-block;margin-right:6px">มุมมอง</label><select id="oplViewMode" style="width:110px;display:inline-block"><option value="monthly">รายเดือน</option><option value="quarterly">รายไตรมาส</option></select></div>
+        <button class="primary" id="addOplBtn">＋ เพิ่มใบ OPL</button>
+      </div>
+    </div>
+    <div class="metrics" style="margin-top:12px">
+      <div class="metric"><small>OPL ทั้งหมดในปีนี้</small><strong id="kOplCount">0</strong><small>แผ่น</small></div>
+      <div class="metric" style="--accent:#8b5cf6"><small>หมวดความปลอดภัย</small><strong id="kOplSafety">0</strong><small>แผ่น</small></div>
+      <div class="metric" style="--accent:#2864e8"><small>หมวดเครื่องจักร</small><strong id="kOplMachine">0</strong><small>แผ่น</small></div>
+      <div class="metric" style="--accent:#f59e0b"><small>หมวดคุณภาพงาน</small><strong id="kOplQuality">0</strong><small>แผ่น</small></div>
+    </div>
+    <div class="panel" style="margin-top:14px">
+      <h3 id="oplChartTitle">📊 กราฟแสดงจำนวนใบ OPL ในแต่ละเดือน</h3>
+      <div id="oplVerticalChart"></div>
+    </div>
+    <div class="panel" style="margin-top:14px">
+      <h3 id="oplTableTitle">สรุปผลการจัดทำ OPL</h3>
+      <div class="table-wrap" id="oplSummaryTable"></div>
+    </div>
+    <div class="panel" style="margin-top:14px">
+      <h3>รายการ OPL ทั้งหมด</h3>
+      <div class="table-wrap" id="oplTable"></div>
+    </div>
+  </section>
 </main>
 
+<!-- Dialogs -->
 <dialog class="dialog" id="projectDialog">
   <form id="projectForm">
     <div class="dialog-head"><h2 id="projectDialogTitle">เพิ่มโครงการ</h2><button type="button" id="closeProject">ปิด</button></div>
@@ -232,7 +305,7 @@ a{color:inherit;text-decoration:none}
         <div class="wide"><label for="pName">ชื่อโครงการ *</label><input id="pName" required maxlength="180"></div>
         <div>
           <label for="pCategory">หมวดหมู่โครงการ *</label>
-          <input id="pCategory" list="categoryList" required placeholder="เลือกหรือพิมพ์หมวดหมู่เองได้">
+          <input id="pCategory" list="categoryList" required placeholder="เลือกหรือพิมพ์หมวดหมู่">
           <datalist id="categoryList">
             <option value="งานซ่อมบำรุงอาคารและสถานที่">
             <option value="งานก่อสร้างและต่อเติม">
@@ -242,8 +315,8 @@ a{color:inherit;text-decoration:none}
         </div>
         <div><label for="pStatus">สถานะปัจจุบัน *</label><select id="pStatus" required></select></div>
         <div><label for="pBudget">งบประมาณ (บาท)</label><input id="pBudget" type="number" min="0" step="0.01" value="0"></div>
-        <div><label for="pStartDate">วันที่เริ่มต้นโครงการ</label><input id="pStartDate" type="date"></div>
-        <div><label for="pEndDate">วันที่สิ้นสุดโครงการ</label><input id="pEndDate" type="date"></div>
+        <div><label for="pStartDate">วันที่เริ่มต้น</label><input id="pStartDate" type="date"></div>
+        <div><label for="pEndDate">วันที่สิ้นสุด</label><input id="pEndDate" type="date"></div>
         <div><label for="pArea">พื้นที่/อาคาร</label><input id="pArea"></div>
         <div><label for="pOwner">ผู้รับผิดชอบ</label><input id="pOwner"></div>
         <div><label for="pContractor">ผู้รับเหมา</label><input id="pContractor"></div>
@@ -254,10 +327,54 @@ a{color:inherit;text-decoration:none}
   </form>
 </dialog>
 
+<dialog class="dialog" id="kaizenDialog">
+  <form id="kaizenForm">
+    <div class="dialog-head"><h2 id="kaizenDialogTitle">เพิ่มงาน Kaizen</h2><button type="button" onclick="$('kaizenDialog').close()">ปิด</button></div>
+    <div class="dialog-body">
+      <input type="hidden" id="kId">
+      <div class="form-grid">
+        <div class="wide"><label>หัวข้อ Kaizen *</label><input id="kTitle" required placeholder="เช่น ปรับปรุงจุดจ่ายน้ำดื่มลดเวลาเดิน"></div>
+        <div><label>ผู้เสนอไอเดีย / ทีม *</label><input id="kOwner" required placeholder="ชื่อผู้รับผิดชอบ"></div>
+        <div><label>สถานะ *</label><select id="kStatus"><option value="วางแผน">วางแผน</option><option value="กำลังดำเนินการ">กำลังดำเนินการ</option><option value="เสร็จสิ้น">เสร็จสิ้น</option></select></div>
+        <div class="wide"><label>สภาพปัญหาเดิม (Before)</label><textarea id="kBefore" placeholder="อธิบายปัญหาที่พบก่อนปรับปรุง"></textarea></div>
+        <div class="wide"><label>แนวทางแก้ไข / หลังปรับปรุง (After)</label><textarea id="kAfter" placeholder="อธิบายวิธีการแก้ปัญหา"></textarea></div>
+        <div><label>งบประมาณลงทุน (บาท)</label><input id="kCost" type="number" min="0" value="0"></div>
+        <div><label>ผลประหยัดต่อปี (บาท/ปี)</label><input id="kSaving" type="number" min="0" value="0"></div>
+        <div class="wide"><label>ลิงก์รูปภาพ / เอกสารประกอบ (URL / Google Drive)</label><input id="kUrl" placeholder="วางลิงก์รูปภาพหรือเอกสาร Kaizen"></div>
+      </div>
+    </div>
+    <div class="dialog-foot"><button type="button" onclick="$('kaizenDialog').close()">ยกเลิก</button><button class="primary" type="submit">บันทึก Kaizen</button></div>
+  </form>
+</dialog>
+
+<dialog class="dialog" id="oplDialog">
+  <form id="oplForm">
+    <div class="dialog-head"><h2 id="oplDialogTitle">เพิ่มใบความรู้ OPL</h2><button type="button" onclick="$('oplDialog').close()">ปิด</button></div>
+    <div class="dialog-body">
+      <input type="hidden" id="oplId">
+      <div class="form-grid">
+        <div class="wide"><label>หัวข้อ OPL *</label><input id="oplTitle" required placeholder="เช่น ข้อควรระวังการใช้สารเคมี"></div>
+        <div><label>หมวดหมู่ *</label><select id="oplCategory"><option value="ความปลอดภัย">ความปลอดภัย</option><option value="เครื่องจักร/กระบวนการ">เครื่องจักร/กระบวนการ</option><option value="คุณภาพงาน">คุณภาพงาน</option><option value="การ 5ส">การ 5ส</option></select></div>
+        <div><label>ผู้จัดทำ *</label><input id="oplAuthor" required placeholder="ชื่อผู้จัดทำ"></div>
+        <div class="wide"><label>ลิงก์เอกสาร หรือ รูปภาพ OPL (URL / Google Drive)</label><input id="oplUrl" required placeholder="วางลิงก์ไฟล์หรือรูปภาพ OPL"></div>
+        <div class="wide"><label>สรุปสาระสำคัญ</label><textarea id="oplDesc" placeholder="อธิบายสั้นๆ เกี่ยวกับ OPL แผ่นนี้"></textarea></div>
+      </div>
+    </div>
+    <div class="dialog-foot"><button type="button" onclick="$('oplDialog').close()">ยกเลิก</button><button class="primary" type="submit">บันทึก OPL</button></div>
+  </form>
+</dialog>
+
 <dialog class="dialog" id="statusDetailDialog">
-  <div class="dialog-head"><h2>รายละเอียดสถานะโครงการ</h2><button type="button" onclick="$('statusDetailDialog').close()">ปิด</button></div>
+  <div class="dialog-head"><h2>รายละเอียดโครงการ</h2><button type="button" onclick="$('statusDetailDialog').close()">ปิด</button></div>
   <div class="dialog-body" id="statusDetailContent"></div>
   <div class="dialog-foot"><button class="primary" onclick="$('statusDetailDialog').close()">ตกลง</button></div>
+</dialog>
+
+<dialog id="lightboxModal">
+  <div class="lightbox-content">
+    <div class="flex" style="margin-bottom:10px"><b id="lightboxTitle">ภาพตัวอย่าง</b><button type="button" class="small" onclick="$('lightboxModal').close()">✕ ปิด</button></div>
+    <img id="lightboxImg" src="" alt="Full Image">
+  </div>
 </dialog>
 
 <div id="toast" role="status"></div>
@@ -270,64 +387,69 @@ const SUPABASE_URL = "https://kvirkgpilwmmxpklimhv.supabase.co";
 const SUPABASE_KEY = "sb_publishable_JyqfeNC05khJoQY5239h9g_8V8IyjSr";
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const STATUSES=[
-  "วางแผนและสำรวจ",
-  "ออกแบบและคิดราคา BOQ",
-  "นำเสนอโครงการและขออนุมัติ",
-  "เขียน TOR และขอบเขตงาน",
-  "สั่งจ้างและทำสัญญา",
-  "ดำเนินการก่อสร้าง/ปรับปรุง",
-  "ตรวจรับงาน",
-  "ปิดโครงการ"
-];
-const DEFAULT_CATEGORIES=[
-  "งานซ่อมบำรุงอาคารและสถานที่",
-  "งานก่อสร้างและต่อเติม",
-  "งานปรับปรุงและรีโนเวทอาคารสถานที่",
-  "งานภูมิทัศน์โรงงาน (Landscape)"
-];
-const MONTH_NAMES=[
-  "มกราคม","กุมภาพันธ์","มีนาคม","เมษายน","พฤษภาคม","มิถุนายน",
-  "กรกฎาคม","สิงหาคม","กันยายน","ตุลาคม","พฤศจิกายน","ธันวาคม"
-];
-const QUARTERS=[
-  {name:"Q1 (มกราคม - มีนาคม)", months:[1,2,3]},
-  {name:"Q2 (เมษายน - มิถุนายน)", months:[4,5,6]},
-  {name:"Q3 (กรกฎาคม - กันยายน)", months:[7,8,9]},
-  {name:"Q4 (ตุลาคม - ธันวาคม)", months:[10,11,12]}
-];
+const STATUSES=["วางแผนและสำรวจ","ออกแบบและคิดราคา BOQ","นำเสนอโครงการและขออนุมัติ","เขียน TOR และขอบเขตงาน","สั่งจ้างและทำสัญญา","ดำเนินการก่อสร้าง/ปรับปรุง","ตรวจรับงาน","ปิดโครงการ"];
+const DEFAULT_CATEGORIES=["งานซ่อมบำรุงอาคารและสถานที่","งานก่อสร้างและต่อเติม","งานปรับปรุงและรีโนเวทอาคารสถานที่","งานภูมิทัศน์โรงงาน (Landscape)"];
+const MONTH_NAMES=["มกราคม","กุมภาพันธ์","มีนาคม","เมษายน","พฤษภาคม","มิถุนายน","กรกฎาคม","สิงหาคม","กันยายน","ตุลาคม","พฤศจิกายน","ธันวาคม"];
+const QUARTERS=[{name:"Q1 (ม.ค. - มี.ค.)", months:[1,2,3]},{name:"Q2 (เม.ย. - มิ.ย.)", months:[4,5,6]},{name:"Q3 (ก.ค. - ก.ย.)", months:[7,8,9]},{name:"Q4 (ต.ค. - ธ.ค.)", months:[10,11,12]}];
 const STATUS_COLORS=["#94a3b8","#3b82f6","#06a6a6","#f59e0b","#8b5cf6","#15966f","#f97316","#087451"];
 const $=id=>document.getElementById(id);
 const esc=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money=value=>"฿"+Number(value||0).toLocaleString("th-TH",{maximumFractionDigits:2});
 const uid=()=>window.crypto?.randomUUID?window.crypto.randomUUID():String(Date.now())+Math.random().toString(16).slice(2);
 
+function fixImageUrl(url){
+  if(!url) return "";
+  if(url.includes("drive.google.com")){
+    const match = url.match(/\/d\/([a-zA-Z0-9_-]+)/) || url.match(/id=([a-zA-Z0-9_-]+)/);
+    if(match && match[1]) return `https://lh3.googleusercontent.com/d/${match[1]}`;
+  }
+  return url;
+}
+
 let projects=[];
+let kaizens=[];
+let opls=[];
 let currentUser=null;
 let selectedProjectId="";
-let editingBoqId="";
 let toastTimer=null;
 
-async function getAllProjects(){
+$("themeSelector").addEventListener("change",e=>{
+  const t=e.target.value;
+  document.body.setAttribute("data-theme",t);
+  localStorage.setItem("shera_theme",t);
+});
+const savedTheme=localStorage.getItem("shera_theme")||"green";
+document.body.setAttribute("data-theme",savedTheme);
+$("themeSelector").value=savedTheme;
+
+async function loadAllData(){
   if(!currentUser)throw new Error("กรุณาเข้าสู่ระบบก่อน");
   const {data,error}=await supabaseClient.from("shera_dashboard_projects").select("*").eq("owner_id",currentUser.id);
   if(error)throw error;
-  return (data||[]).map(row=>({id:row.id,...(row.data||{})}));
+  
+  projects=[]; kaizens=[]; opls=[];
+  (data||[]).forEach(row=>{
+    const d=row.data||{};
+    if(row.id.startsWith("kaizen_")){ kaizens.push({id:row.id,...d}); }
+    else if(row.id.startsWith("opl_")){ opls.push({id:row.id,...d}); }
+    else { projects.push({id:row.id,...d}); }
+  });
+  projects.sort((a,b)=>String(b.updatedAt||"").localeCompare(String(a.updatedAt||"")));
+  kaizens.sort((a,b)=>String(b.updatedAt||"").localeCompare(String(a.updatedAt||"")));
+  opls.sort((a,b)=>String(b.updatedAt||"").localeCompare(String(a.updatedAt||"")));
+  
+  if(!projects.some(p=>p.id===selectedProjectId)) selectedProjectId=projects[0]?.id||"";
+  renderAll();
 }
-async function getProject(id){
+
+async function saveRecord(id, dataObj){
   if(!currentUser)throw new Error("กรุณาเข้าสู่ระบบก่อน");
-  const {data,error}=await supabaseClient.from("shera_dashboard_projects").select("*").eq("id",id).eq("owner_id",currentUser.id).maybeSingle();
-  if(error)throw error;
-  return data?{id:data.id,...(data.data||{})}:null;
-}
-async function saveProject(project){
-  if(!currentUser)throw new Error("กรุณาเข้าสู่ระบบก่อน");
-  const {id,...rest}=project;
-  const payload={id:String(id),owner_id:currentUser.id,data:rest,updated_at:new Date().toISOString()};
+  const payload={id:String(id),owner_id:currentUser.id,data:dataObj,updated_at:new Date().toISOString()};
   const {error}=await supabaseClient.from("shera_dashboard_projects").upsert(payload,{onConflict:"id"});
   if(error)throw error;
 }
-async function removeProject(id){
+
+async function removeRecord(id){
   if(!currentUser)throw new Error("กรุณาเข้าสู่ระบบก่อน");
   const {error}=await supabaseClient.from("shera_dashboard_projects").delete().eq("id",id).eq("owner_id",currentUser.id);
   if(error)throw error;
@@ -342,8 +464,10 @@ function showToast(message){
 function boqTotal(project){
   return (project.boq||[]).reduce((sum,row)=>sum+(Number(row.qty)||0)*(Number(row.price)||0),0);
 }
-function selectedProject(){
-  return projects.find(project=>project.id===selectedProjectId)||null;
+function budgetBadge(budget, boq){
+  const diff = Number(budget||0) - Number(boq||0);
+  if(diff >= 0) return `<span class="badge badge-success">🟢 ประหยัด ฿${diff.toLocaleString("th-TH",{maximumFractionDigits:2})}</span>`;
+  return `<span class="badge badge-danger">🔴 เกินงบ ฿${Math.abs(diff).toLocaleString("th-TH",{maximumFractionDigits:2})}</span>`;
 }
 function visibleProjects(){
   const category=$("filterCategory").value;
@@ -356,64 +480,21 @@ function visibleProjects(){
   );
 }
 
-function syncProjectSelectors(){
-  if(!projects.some(project=>project.id===selectedProjectId))selectedProjectId=projects[0]?.id||"";
-  const options=projects.length
-    ?projects.map(project=>`<option value="${esc(project.id)}">${esc(project.name||"โครงการใหม่")}</option>`).join("")
-    :'<option value="">ยังไม่มีโครงการ</option>';
-  ["boqProject","torProject","fileProject"].forEach(id=>{
-    const select=$(id);
-    select.innerHTML=options;
-    select.disabled=projects.length===0;
-    if(selectedProjectId)select.value=selectedProjectId;
-  });
-}
-function selectProject(id){
-  if(!projects.some(project=>project.id===id))return;
-  selectedProjectId=id;
-  syncProjectSelectors();
-  renderLinkedSections();
-}
-function fillFixedOptions(){
-  const allCategories=[...new Set([...DEFAULT_CATEGORIES, ...projects.map(p=>p.category).filter(Boolean)])];
-  $("filterCategory").innerHTML='<option value="">ทุกหมวดหมู่</option>'+allCategories.map(cat=>`<option>${esc(cat)}</option>`).join("");
-  $("filterStatus").innerHTML='<option value="">ทุกสถานะ</option>'+STATUSES.map((status,index)=>`<option value="${index}">${index+1}. ${esc(status)}</option>`).join("");
-  
-  const datalist=$("categoryList");
-  datalist.innerHTML=allCategories.map(cat=>`<option value="${esc(cat)}">`).join("");
-
-  $("pStatus").innerHTML=STATUSES.map((status,index)=>`<option value="${index}">${index+1}. ${esc(status)}</option>`).join("");
-  $("filterMonth").innerHTML='<option value="">ทุกเดือน</option>'+MONTH_NAMES.map((m,i)=>`<option value="${i+1}">${m}</option>`).join("");
-  
-  let years=["2026","2027","2028","2029","2030","2031"];
-  projects.forEach(p=>{
-    const y=(p.startDate||p.updatedAt||"").slice(0,4);
-    if(y && !years.includes(y)) years.push(y);
-  });
-  years.sort();
-  const yearSelect=$("filterYear");
-  const prevYear=yearSelect.value||String(new Date().getFullYear());
-  yearSelect.innerHTML=years.map(y=>`<option value="${y}">${y}</option>`).join("");
-  if(years.includes(prevYear)) yearSelect.value=prevYear;
-}
-
 window.openStatusModal=function(projectId){
   const project=projects.find(p=>p.id===projectId);
   if(!project)return;
   const sIdx=Math.max(0,Math.min(7,Number(project.status)||0));
-  const sText=`${sIdx+1}. ${STATUSES[sIdx]}`;
-  const pct=Math.round((sIdx+1)/STATUSES.length*100);
-  
+  const bTotal=boqTotal(project);
   $("statusDetailContent").innerHTML=`
-    <h3 style="margin-top:0;color:var(--green-dark)">${esc(project.name)}</h3>
+    <h3 style="margin-top:0;color:var(--bg)">${esc(project.name)}</h3>
     <p><b>หมวดหมู่:</b> ${esc(project.category||"-")}</p>
     <p><b>พื้นที่/อาคาร:</b> ${esc(project.area||"-")}</p>
     <hr style="border:0;border-top:1px solid var(--line);margin:10px 0">
-    <p><b>สถานะปัจจุบัน:</b> <span class="badge" style="color:${STATUS_COLORS[sIdx]};background:${STATUS_COLORS[sIdx]}20">${sText} (${pct}%)</span></p>
+    <p><b>สถานะปัจจุบัน:</b> <span class="badge" style="color:${STATUS_COLORS[sIdx]};background:${STATUS_COLORS[sIdx]}20">${sIdx+1}. ${STATUSES[sIdx]}</span></p>
     <p><b>วันที่เริ่มต้น:</b> ${esc(project.startDate||"-")}</p>
     <p><b>วันที่สิ้นสุด:</b> ${esc(project.endDate||"-")}</p>
     <p><b>งบประมาณ:</b> ${money(project.budget)}</p>
-    <p><b>ยอด BOQ รวม:</b> ${money(boqTotal(project))}</p>
+    <p><b>ยอด BOQ รวม:</b> ${money(bTotal)} &nbsp; ${budgetBadge(project.budget, bTotal)}</p>
     <p><b>ผู้รับผิดชอบ:</b> ${esc(project.owner||"-")}</p>
     <p><b>ผู้รับเหมา:</b> ${esc(project.contractor||"-")}</p>
     ${project.notes?`<p><b>หมายเหตุ:</b> ${esc(project.notes)}</p>`:""}
@@ -423,609 +504,594 @@ window.openStatusModal=function(projectId){
 
 function statusBadge(project){
   const index=Math.max(0,Math.min(7,Number(project.status)||0));
-  const statusName=STATUSES[index];
-  return `<span class="badge" onclick="openStatusModal('${esc(project.id)}')" style="color:${STATUS_COLORS[index]};background:${STATUS_COLORS[index]}20;cursor:pointer" title="คลิกเพื่อดูรายละเอียด">${index+1}. ${esc(statusName)}</span>`;
+  return `<span class="badge" onclick="openStatusModal('${esc(project.id)}')" style="color:${STATUS_COLORS[index]};background:${STATUS_COLORS[index]}20;cursor:pointer">${index+1}. ${esc(STATUSES[index])}</span>`;
 }
-function progressMarkup(project){
-  const percent=Math.round(((Number(project.status)||0)+1)/STATUSES.length*100);
-  return `<div class="progress" onclick="openStatusModal('${esc(project.id)}')" style="cursor:pointer" title="คลิกเพื่อดูรายละเอียด"><span style="width:${percent}%"></span></div><span class="muted" onclick="openStatusModal('${esc(project.id)}')" style="cursor:pointer">${percent}%</span>`;
+
+// ฟังก์ชันส่งออกไฟล์ CSV
+function csvQuote(value){
+  let text=String(value??"");if(/^[=+\-@]/.test(text))text="'"+text;
+  return '"'+text.replace(/"/g,'""')+'"';
 }
-function projectTable(list){
-  if(!list.length)return '<div class="empty">ยังไม่มีข้อมูลโครงการ</div>';
-  return `<table><thead><tr><th>โครงการ/พื้นที่</th><th>หมวดหมู่</th><th>สถานะ/ความคืบหน้า</th><th>งบประมาณ</th><th>ยอด BOQ รวม</th><th>ผู้รับผิดชอบ</th><th>เปิดส่วนงาน</th></tr></thead><tbody>${list.map(project=>`<tr>
-    <td><b>${esc(project.name)}</b><br><span class="muted">${esc(project.area||"-")}</span></td>
-    <td>${esc(project.category||"-")}</td>
-    <td>${statusBadge(project)}<div style="margin-top:5px">${progressMarkup(project)}</div></td>
-    <td>${money(project.budget)}</td><td>${money(boqTotal(project))}</td>
-    <td>${esc(project.owner||"-")}</td>
-    <td><div class="actions">
-      <button class="small" data-open-page="boq" data-project-id="${esc(project.id)}">BOQ</button>
-      <button class="small" data-open-page="tor" data-project-id="${esc(project.id)}">TOR</button>
-      <button class="small" data-open-page="files" data-project-id="${esc(project.id)}">ไฟล์</button>
-      <button class="small" data-edit-project="${esc(project.id)}">แก้ไข</button>
-      <button class="small danger" data-delete-project="${esc(project.id)}">ลบ</button>
-    </div></td>
-  </tr>`).join("")}</tbody></table>`;
+
+function exportBoqCsv(projectList){
+  const rows=[["Project","Category","Status","Item","Description","Qty","Unit","Unit Price","Total","Budget"]];
+  projectList.forEach(project=>(project.boq||[]).forEach(row=>rows.push([
+    project.name,project.category,STATUSES[Number(project.status)]||"",row.item,row.spec||"",Number(row.qty)||0,
+    row.unit||"",Number(row.price)||0,(Number(row.qty)||0)*(Number(row.price)||0),Number(project.budget)||0
+  ])));
+  if(rows.length===1)rows.push(["No BOQ Items","","","","","","","","",""]);
+  const csv="\ufeff"+rows.map(row=>row.map(csvQuote).join(",")).join("\r\n");
+  const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
+  const link=document.createElement("a");link.href=url;link.download="SHERA-BOQ.csv";link.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1200);showToast("Exported CSV successfully");
 }
-function renderStatusChart(list){
-  const counts=STATUSES.map((_,index)=>list.filter(project=>Number(project.status)===index).length);
-  if(!list.length){$("statusChart").innerHTML='<div class="empty">ยังไม่มีข้อมูลโครงการ</div>';return}
-  let offset=0;const slices=[];
-  counts.forEach((count,index)=>{if(count){const end=offset+count/list.length*100;slices.push(`${STATUS_COLORS[index]} ${offset}% ${end}%`);offset=end;}});
-  $("statusChart").innerHTML=`<div class="donut-wrap"><div class="donut" style="background:conic-gradient(${slices.join(",")})"><div class="donut-center">${list.length}<small>โครงการ</small></div></div><div class="legend">${STATUSES.map((status,index)=>`<div class="legend-item"><i class="dot" style="background:${STATUS_COLORS[index]}"></i><span>${index+1}. ${esc(status)} · ${counts[index]}</span></div>`).join("")}</div></div>`;
+$("exportCsv").addEventListener("click",()=>exportBoqCsv(visibleProjects()));
+
+// ฟังก์ชันส่งออกไฟล์ PowerPoint (PPT)
+async function exportPowerPoint(){
+  const Pptx=window.pptxgen||window.PptxGenJS||window.pptxgenjs;
+  if(!Pptx){showToast("PPT library not loaded.");return}
+  const list=visibleProjects();
+  const ppt=new Pptx();
+  ppt.layout="LAYOUT_WIDE";
+  ppt.author="SHERA";
+  ppt.title="SHERA Project Dashboard & Executive Report";
+
+  let slide1=ppt.addSlide();
+  slide1.background={color:"15966F"};
+  slide1.addText("SHERA",{x:1,y:2.0,w:11,h:1,fontFace:"Arial",fontSize:44,bold:true,italic:true,color:"FFFFFF"});
+  slide1.addText("PROJECT DASHBOARD & EXECUTIVE REPORT",{x:1,y:3.0,w:11,h:.6,fontFace:"Arial",fontSize:22,color:"EAFFF5"});
+  slide1.addText("Executive Summary & Project Overview",{x:1,y:3.8,w:11,h:.4,fontFace:"Arial",fontSize:14,color:"FFFFFF"});
+
+  let slide2=ppt.addSlide();
+  slide2.background={color:"FFFFFF"};
+  slide2.addShape(ppt.ShapeType.rect,{x:0,y:0,w:13.333,h:.8,fill:{color:"15966F"}});
+  slide2.addText("1. Executive KPIs",{x:.6,y:.2,w:10,h:.4,fontFace:"Arial",fontSize:20,bold:true,color:"FFFFFF"});
+
+  const budget=list.reduce((sum,project)=>sum+(Number(project.budget)||0),0);
+  const boq=list.reduce((sum,project)=>sum+boqTotal(project),0);
+  const kpis=[
+    ["Total Projects",String(list.length)+" Proj"],
+    ["Total Budget",money(budget)],
+    ["Total BOQ",money(boq)],
+    ["In Progress",String(list.filter(project=>Number(project.status)===5).length)+" Active"]
+  ];
+  kpis.forEach((item,index)=>{
+    const x=.8+index*2.95;
+    slide2.addShape(ppt.ShapeType.roundRect,{x,y:2.0,w:2.7,h:2.2,rectRadius:.15,line:{color:"DCE5ED"},fill:{color:"F6F9FB"}});
+    slide2.addText(item[0],{x:x+.2,y:2.3,w:2.3,h:.4,fontFace:"Arial",fontSize:14,color:"687B90",align:"center"});
+    slide2.addText(item[1],{x:x+.2,y:3.0,w:2.3,h:.8,fontFace:"Arial",fontSize:20,bold:true,color:"172B45",align:"center"});
+  });
+
+  let slide3=ppt.addSlide();
+  slide3.background={color:"FFFFFF"};
+  slide3.addShape(ppt.ShapeType.rect,{x:0,y:0,w:13.333,h:.8,fill:{color:"15966F"}});
+  slide3.addText("2. Project List Register",{x:.6,y:.2,w:10,h:.4,fontFace:"Arial",fontSize:20,bold:true,color:"FFFFFF"});
+
+  const projTable=[["Project Name", "Category", "Status", "Budget", "Total BOQ", "Owner"]];
+  list.forEach(project=>projTable.push([
+    project.name, project.category, `${Number(project.status)+1}. ${STATUSES[Number(project.status)]||""}`, money(project.budget), money(boqTotal(project)), project.owner || "-"
+  ]));
+  slide3.addTable(projTable,{x:.8,y:1.4,w:11.7,colW:[3.2, 2.5, 3.0, 1.3, 1.3, 1.4],rowH:.4,fontFace:"Arial",fontSize:10,border:{pt:.5,color:"DCE5ED"},color:"172B45",valign:"mid"});
+
+  await ppt.writeFile({fileName:"SHERA-Project-Dashboard.pptx"});
+  showToast("Exported PowerPoint successfully");
 }
-function renderCategoryChart(list){
-  const allCats=[...new Set([...DEFAULT_CATEGORIES, ...list.map(p=>p.category).filter(Boolean)])];
-  const counts=allCats.map(category=>list.filter(project=>project.category===category).length);
-  const max=Math.max(1,...counts);
-  $("categoryChart").innerHTML=allCats.map((category,index)=>`<div class="bar-row"><span title="${esc(category)}">${esc(category)}</span><div class="bar-bg"><div class="bar" style="width:${counts[index]/max*100}%"></div></div><b>${counts[index]}</b></div>`).join("");
-}
-function renderBudgetChart(list){
-  if(!list.length){$("budgetChart").innerHTML='<div class="empty">ยังไม่มีข้อมูลโครงการ</div>';return}
-  const top=[...list].sort((a,b)=>Math.max(Number(b.budget)||0,boqTotal(b))-Math.max(Number(a.budget)||0,boqTotal(a))).slice(0,8);
-  const max=Math.max(1,...top.flatMap(project=>[Number(project.budget)||0,boqTotal(project)]));
-  $("budgetChart").innerHTML=top.map(project=>`<div style="margin:12px 0" onclick="openStatusModal('${esc(project.id)}')" style="cursor:pointer" title="คลิกเพื่อดูรายละเอียด">
-    <div class="flex"><b style="font-size:12px">${esc(project.name)}</b><span class="muted">BOQ ${money(boqTotal(project))} / งบ ${money(project.budget)}</span></div>
-    <div class="bar-bg" style="margin-top:5px"><div class="bar" style="width:${(Number(project.budget)||0)/max*100}%;background:#2864e8"></div></div>
-    <div class="bar-bg" style="height:8px;margin-top:4px"><div class="bar" style="width:${boqTotal(project)/max*100}%"></div></div>
-  </div>`).join("");
-}
+$("exportPpt").addEventListener("click",()=>exportPowerPoint().catch(error=>showToast("Export PPT failed: "+error.message)));
+
 function renderDashboard(){
   const list=visibleProjects();
   $("kProjects").textContent=list.length;
-  $("kBudget").textContent=money(list.reduce((sum,project)=>sum+(Number(project.budget)||0),0));
-  $("kBOQ").textContent=money(list.reduce((sum,project)=>sum+boqTotal(project),0));
-  $("kActive").textContent=list.filter(project=>Number(project.status)===5).length;
-  renderStatusChart(list);renderCategoryChart(list);renderBudgetChart(list);
+  $("kBudget").textContent=money(list.reduce((sum,p)=>sum+(Number(p.budget)||0),0));
+  $("kBOQ").textContent=money(list.reduce((sum,p)=>sum+boqTotal(p),0));
+  $("kActive").textContent=list.filter(p=>Number(p.status)===5).length;
+  
+  const counts=STATUSES.map((_,index)=>list.filter(p=>Number(p.status)===index).length);
+  let offset=0;const slices=[];
+  counts.forEach((c,i)=>{if(c){const end=offset+c/list.length*100;slices.push(`${STATUS_COLORS[i]} ${offset}% ${end}%`);offset=end;}});
+  $("statusChart").innerHTML=list.length?`<div class="donut-wrap"><div class="donut" style="background:conic-gradient(${slices.join(",")})"><div class="donut-center">${list.length}<small>โครงการ</small></div></div><div class="legend">${STATUSES.map((st,i)=>`<div class="legend-item"><i class="dot" style="background:${STATUS_COLORS[i]}"></i><span>${i+1}. ${esc(st)} · ${counts[i]}</span></div>`).join("")}</div></div>`:'<div class="empty">ยังไม่มีข้อมูล</div>';
+
+  const allCats=[...new Set([...DEFAULT_CATEGORIES, ...list.map(p=>p.category).filter(Boolean)])];
+  const catCounts=allCats.map(cat=>list.filter(p=>p.category===cat).length);
+  const maxCat=Math.max(1,...catCounts);
+  $("categoryChart").innerHTML=allCats.map((cat,i)=>`<div class="bar-row"><span>${esc(cat)}</span><div class="bar-bg"><div class="bar" style="width:${catCounts[i]/maxCat*100}%"></div></div><b>${catCounts[i]}</b></div>`).join("");
+
+  const top=[...list].sort((a,b)=>Math.max(Number(b.budget)||0,boqTotal(b))-Math.max(Number(a.budget)||0,boqTotal(a))).slice(0,8);
+  const max=Math.max(1,...top.flatMap(p=>[Number(p.budget)||0,boqTotal(p)]));
+  $("budgetChart").innerHTML=top.length?top.map(p=>{
+    const b=Number(p.budget)||0, q=boqTotal(p);
+    return `<div style="margin:12px 0" onclick="openStatusModal('${esc(p.id)}')" style="cursor:pointer">
+      <div class="flex"><b style="font-size:12px">${esc(p.name)}</b> <span>${budgetBadge(b, q)}</span></div>
+      <div class="flex" style="font-size:11px;color:var(--muted);margin-top:2px"><span>งบ: ${money(b)}</span><span>BOQ: ${money(q)}</span></div>
+      <div class="bar-bg" style="margin-top:3px"><div class="bar" style="width:${b/max*100}%;background:#2864e8"></div></div>
+      <div class="bar-bg" style="height:8px;margin-top:3px"><div class="bar" style="width:${q/max*100}%;background:#15966f"></div></div>
+    </div>`;
+  }).join(""):'<div class="empty">ยังไม่มีข้อมูลโครงการ</div>';
+
   $("dashboardTable").innerHTML=projectTable(list.slice(0,8));
 }
+
 function renderYearly(){
   const selectedYear=$("filterYear").value||String(new Date().getFullYear());
   const selectedMonth=$("filterMonth").value;
   const viewMode=$("viewMode").value;
-  
-  const yearProjects=projects.filter(p=>{
-    const d=p.startDate||p.updatedAt||"";
-    return d.slice(0,4)===selectedYear;
-  });
+  const yearProjects=projects.filter(p=>(p.startDate||p.updatedAt||"").slice(0,4)===selectedYear);
   $("yProjects").textContent=yearProjects.length;
   $("yBudget").textContent=money(yearProjects.reduce((sum,p)=>sum+(Number(p.budget)||0),0));
   $("yBOQ").textContent=money(yearProjects.reduce((sum,p)=>sum+boqTotal(p),0));
 
   if(viewMode==="monthly"){
-    $("chartTitle").textContent="📊 กราฟแสดงจำนวนโครงการในแต่ละเดือน (มกราคม - ธันวาคม)";
-    $("lineChartTitle").textContent="กราฟแสดงงบประมาณเทียบยอด BOQ รายเดือน (มกราคม - ธันวาคม)";
-    $("tableTitle").textContent="สรุปผลการดำเนินงานรายเดือนและกราฟเปรียบเทียบรายโครงการ";
+    $("chartTitle").textContent="📊 กราฟแสดงจำนวนโครงการในแต่ละเดือน";
+    $("lineChartTitle").textContent="กราฟงบประมาณเทียบยอด BOQ รายเดือน";
+    $("tableTitle").textContent="สรุปผลการดำเนินงานรายเดือน";
 
     const monthlyCounts=new Array(12).fill(0);
-    yearProjects.forEach(p=>{
-      const d=p.startDate||p.updatedAt||"";
-      const monthPart=Number(d.slice(5,7));
-      if(monthPart>=1&&monthPart<=12)monthlyCounts[monthPart-1]++;
-    });
+    yearProjects.forEach(p=>{const m=Number((p.startDate||p.updatedAt||"").slice(5,7));if(m>=1&&m<=12)monthlyCounts[m-1]++;});
     const maxMonthCount=Math.max(...monthlyCounts,1);
     const peakIndex=monthlyCounts.indexOf(Math.max(...monthlyCounts));
     $("yPeakMonth").textContent=(Math.max(...monthlyCounts)>0)?MONTH_NAMES[peakIndex]:"-";
 
-    $("verticalProjectChart").innerHTML=`<div class="v-chart">
-      ${MONTH_NAMES.map((mName, index)=>{
-        const mNum=index+1;
-        const count=monthlyCounts[index];
-        const heightPercent=Math.round((count/maxMonthCount)*100);
-        return `<div class="v-col" title="${mName}: ${count} โครงการ">
-          <div class="v-num">${count}</div>
-          <div class="v-bar" style="height:${Math.max(heightPercent, 6)}%"></div>
-          <div class="v-label">${mName}</div>
-        </div>`;
-      }).join("")}
-    </div>`;
+    $("verticalProjectChart").innerHTML=`<div class="v-chart">${MONTH_NAMES.map((mName, index)=>{
+      const count=monthlyCounts[index];
+      return `<div class="v-col" title="${mName}: ${count} โครงการ"><div class="v-num">${count}</div><div class="v-bar" style="height:${Math.max(Math.round((count/maxMonthCount)*100),6)}%"></div><div class="v-label">${mName}</div></div>`;
+    }).join("")}</div>`;
 
     const rowsHtml=MONTH_NAMES.map((mName,index)=>{
       const mNum=index+1;
       if(selectedMonth && Number(selectedMonth)!==mNum) return "";
-      const mList=yearProjects.filter(p=>{
-        const d=p.startDate||p.updatedAt||"";
-        return Number(d.slice(5,7))===mNum;
-      });
+      const mList=yearProjects.filter(p=>Number((p.startDate||p.updatedAt||"").slice(5,7))===mNum);
       const mBudget=mList.reduce((sum,p)=>sum+(Number(p.budget)||0),0);
       const mBoq=mList.reduce((sum,p)=>sum+boqTotal(p),0);
-      
-      const maxProjectVal=Math.max(1,...mList.map(p=>Math.max(Number(p.budget)||0,boqTotal(p))));
-      const chartPerProjectHtml=mList.length?`<div style="margin-top:8px;padding-top:6px;border-top:1px solid var(--line)">
-        <div style="font-size:11px;font-weight:bold;color:var(--muted);margin-bottom:4px">📊 กราฟเปรียบเทียบงบตั้งต้น vs ยอด BOQ รายโครงการ:</div>
-        ${mList.map(p=>{
-          const bVal=Number(p.budget)||0;
-          const qVal=boqTotal(p);
-          return `<div style="margin:4px 0">
-            <div style="font-size:11px"><b>${esc(p.name)}</b> (งบ: ${money(bVal)} | BOQ: ${money(qVal)})</div>
-            <div class="bar-bg" style="height:10px;margin-top:2px"><div class="bar" style="width:${bVal/maxProjectVal*100}%;background:#2864e8"></div></div>
-            <div class="bar-bg" style="height:6px;margin-top:2px"><div class="bar" style="width:${qVal/maxProjectVal*100}%;background:#15966f"></div></div>
-          </div>`;
-        }).join("")}
-      `:'';
-
-      const detailsHtml=mList.map(p=>{
-        const sIdx=Math.max(0,Math.min(7,Number(p.status)||0));
-        return `<div style="margin-bottom:8px;padding-bottom:8px;border-bottom:1px dashed var(--line);cursor:pointer" onclick="openStatusModal('${esc(p.id)}')">
-          <b>• ${esc(p.name)}</b><br>
-          <span class="muted">งบตั้งต้น: ${money(p.budget)} | ยอด BOQ: ${money(boqTotal(p))}</span><br>
-          <span class="muted">ช่วงเวลา: ${esc(p.startDate||"-")} ถึง ${esc(p.endDate||"-")}</span><br>
-          <span class="badge" style="color:${STATUS_COLORS[sIdx]};background:${STATUS_COLORS[sIdx]}20">${sIdx+1}. ${STATUSES[sIdx]}</span>
-        </div>`;
+      const details=mList.map(p=>{
+        return `<div>• <b>${esc(p.name)}</b> (งบ: ${money(p.budget)} | BOQ: ${money(boqTotal(p))})</div>`;
       }).join("")||'<span class="muted">-</span>';
-
-      return `<tr>
-        <td><b>${mName}</b></td>
-        <td><b>${mList.length}</b> โครงการ</td>
-        <td>${money(mBudget)}</td>
-        <td>${money(mBoq)}</td>
-        <td>${detailsHtml} ${chartPerProjectHtml}</td>
-      </tr>`;
+      return `<tr><td><b>${mName}</b></td><td><b>${mList.length}</b> โครงการ</td><td>${money(mBudget)}</td><td>${money(mBoq)}</td><td>${details}</td></tr>`;
     }).join("");
-
-    $("yearlyTable").innerHTML=`<table><thead><tr><th>เดือน</th><th>จำนวนโครงการ</th><th>งบประมาณรวมประจำเดือน</th><th>ยอด BOQ รวมประจำเดือน</th><th>รายละเอียดและกราฟเปรียบเทียบแต่ละโครงการ (คลิกเพื่อดูข้อมูล)</th></tr></thead><tbody>${rowsHtml}</tbody></table>`;
+    $("yearlyTable").innerHTML=`<table><thead><tr><th>เดือน</th><th>จำนวนโครงการ</th><th>งบรวม</th><th>ยอด BOQ รวม</th><th>รายการโครงการ</th></tr></thead><tbody>${rowsHtml}</tbody></table>`;
 
     const maxVal=Math.max(1,...yearProjects.map(p=>Math.max(Number(p.budget)||0,boqTotal(p))));
     $("yearlyChart").innerHTML=MONTH_NAMES.map((mName,index)=>{
       const mNum=index+1;
       if(selectedMonth && Number(selectedMonth)!==mNum) return "";
-      const mList=yearProjects.filter(p=>{
-        const d=p.startDate||p.updatedAt||"";
-        return Number(d.slice(5,7))===mNum;
-      });
-      const mBudget=mList.reduce((sum,p)=>sum+(Number(p.budget)||0),0);
-      const mBoq=mList.reduce((sum,p)=>sum+boqTotal(p),0);
-      if(mBudget===0 && mBoq===0) return "";
-      return `<div style="margin:8px 0"><div class="flex"><b style="font-size:12px">${mName}</b><span class="muted">งบรวม ${money(mBudget)} / BOQ ${money(mBoq)}</span></div>
-        <div class="bar-bg" style="margin-top:3px"><div class="bar" style="width:${mBudget/maxVal*100}%;background:#2864e8"></div></div>
-        <div class="bar-bg" style="height:8px;margin-top:3px"><div class="bar" style="width:${mBoq/maxVal*100}%"></div></div>
-      </div>`;
-    }).join("")||'<div class="empty">ไม่มีโครงการในช่วงเดือนที่เลือก</div>';
-
+      const mList=yearProjects.filter(p=>Number((p.startDate||p.updatedAt||"").slice(5,7))===mNum);
+      const b=mList.reduce((sum,p)=>sum+(Number(p.budget)||0),0), q=mList.reduce((sum,p)=>sum+boqTotal(p),0);
+      if(!b && !q) return "";
+      return `<div style="margin:8px 0"><div class="flex"><b style="font-size:12px">${mName}</b><span class="muted">งบรวม ${money(b)} / BOQ ${money(q)}</span></div><div class="bar-bg" style="margin-top:3px"><div class="bar" style="width:${b/maxVal*100}%;background:#2864e8"></div></div><div class="bar-bg" style="height:8px;margin-top:3px"><div class="bar" style="width:${q/maxVal*100}%"></div></div></div>`;
+    }).join("")||'<div class="empty">ไม่มีโครงการในเดือนที่เลือก</div>';
   }else{
-    $("chartTitle").textContent="📊 กราฟแสดงจำนวนโครงการในแต่ละไตรมาส (Q1 - Q4)";
-    $("lineChartTitle").textContent="กราฟแสดงงบประมาณเทียบยอด BOQ รายไตรมาส (Q1 - Q4)";
-    $("tableTitle").textContent="สรุปผลการดำเนินงานรายไตรมาสและกราฟเปรียบเทียบรายโครงการ";
+    $("chartTitle").textContent="📊 กราฟแสดงจำนวนโครงการในแต่ละไตรมาส";
+    $("lineChartTitle").textContent="กราฟงบประมาณเทียบยอด BOQ รายไตรมาส";
+    $("tableTitle").textContent="สรุปผลการดำเนินงานรายไตรมาส";
 
-    const qCounts=QUARTERS.map(q=>yearProjects.filter(p=>{
-      const d=p.startDate||p.updatedAt||"";
-      const m=Number(d.slice(5,7));
-      return q.months.includes(m);
-    }).length);
+    const qCounts=QUARTERS.map(q=>yearProjects.filter(p=>q.months.includes(Number((p.startDate||p.updatedAt||"").slice(5,7)))).length);
     const maxQCount=Math.max(...qCounts,1);
     const peakQIndex=qCounts.indexOf(Math.max(...qCounts));
     $("yPeakMonth").textContent=(Math.max(...qCounts)>0)?QUARTERS[peakQIndex].name.split(" ")[0]:"-";
 
-    $("verticalProjectChart").innerHTML=`<div class="v-chart">
-      ${QUARTERS.map((q, index)=>{
-        const count=qCounts[index];
-        const heightPercent=Math.round((count/maxQCount)*100);
-        return `<div class="v-col" style="min-width:100px" title="${q.name}: ${count} โครงการ">
-          <div class="v-num">${count}</div>
-          <div class="v-bar" style="height:${Math.max(heightPercent, 6)}%"></div>
-          <div class="v-label">${q.name}</div>
-        </div>`;
-      }).join("")}
-    </div>`;
+    $("verticalProjectChart").innerHTML=`<div class="v-chart">${QUARTERS.map((q, index)=>{
+      const count=qCounts[index];
+      return `<div class="v-col" style="min-width:110px" title="${q.name}: ${count} โครงการ"><div class="v-num">${count}</div><div class="v-bar" style="height:${Math.max(Math.round((count/maxQCount)*100),6)}%"></div><div class="v-label">${q.name}</div></div>`;
+    }).join("")}</div>`;
 
-    const qRowsHtml=QUARTERS.map((q,index)=>{
-      const qList=yearProjects.filter(p=>{
-        const d=p.startDate||p.updatedAt||"";
-        const m=Number(d.slice(5,7));
-        return q.months.includes(m);
-      });
-      const qBudget=qList.reduce((sum,p)=>sum+(Number(p.budget)||0),0);
-      const qBoq=qList.reduce((sum,p)=>sum+boqTotal(p),0);
-
-      const detailsHtml=qList.map(p=>{
-        const sIdx=Math.max(0,Math.min(7,Number(p.status)||0));
-        return `<div style="margin-bottom:8px;padding-bottom:8px;border-bottom:1px dashed var(--line);cursor:pointer" onclick="openStatusModal('${esc(p.id)}')">
-          <b>• ${esc(p.name)}</b><br>
-          <span class="muted">งบตั้งต้น: ${money(p.budget)} | ยอด BOQ: ${money(boqTotal(p))}</span><br>
-          <span class="muted">ช่วงเวลา: ${esc(p.startDate||"-")} ถึง ${esc(p.endDate||"-")}</span><br>
-          <span class="badge" style="color:${STATUS_COLORS[sIdx]};background:${STATUS_COLORS[sIdx]}20">${sIdx+1}. ${STATUSES[sIdx]}</span>
-        </div>`;
-      }).join("")||'<span class="muted">-</span>';
-
-      return `<tr>
-        <td><b>${q.name}</b></td>
-        <td><b>${qList.length}</b> โครงการ</td>
-        <td>${money(qBudget)}</td>
-        <td>${money(qBoq)}</td>
-        <td>${detailsHtml}</td>
-      </tr>`;
+    const qRowsHtml=QUARTERS.map(q=>{
+      const qList=yearProjects.filter(p=>q.months.includes(Number((p.startDate||p.updatedAt||"").slice(5,7))));
+      const b=qList.reduce((sum,p)=>sum+(Number(p.budget)||0),0), qTotal=qList.reduce((sum,p)=>sum+boqTotal(p),0);
+      const details=qList.map(p=>`<div>• <b>${esc(p.name)}</b> (งบ: ${money(p.budget)} | BOQ: ${money(boqTotal(p))})</div>`).join("")||'<span class="muted">-</span>';
+      return `<tr><td><b>${q.name}</b></td><td><b>${qList.length}</b> โครงการ</td><td>${money(b)}</td><td>${money(qTotal)}</td><td>${details}</td></tr>`;
     }).join("");
+    $("yearlyTable").innerHTML=`<table><thead><tr><th>ไตรมาส</th><th>จำนวนโครงการ</th><th>งบรวม</th><th>ยอด BOQ รวม</th><th>รายการโครงการ</th></tr></thead><tbody>${qRowsHtml}</tbody></table>`;
 
-    $("yearlyTable").innerHTML=`<table><thead><tr><th>ไตรมาส</th><th>จำนวนโครงการ</th><th>งบประมาณรวมประจำไตรมาส</th><th>ยอด BOQ รวมประจำไตรมาส</th><th>รายละเอียดแต่ละโครงการ (คลิกเพื่อดูข้อมูล)</th></tr></thead><tbody>${qRowsHtml}</tbody></table>`;
-    
     const maxValQ=Math.max(1,...yearProjects.map(p=>Math.max(Number(p.budget)||0,boqTotal(p))));
-    $("yearlyChart").innerHTML=QUARTERS.map((q)=>{
-      const qList=yearProjects.filter(p=>{
-        const d=p.startDate||p.updatedAt||"";
-        const m=Number(d.slice(5,7));
-        return q.months.includes(m);
-      });
-      const qBudget=qList.reduce((sum,p)=>sum+(Number(p.budget)||0),0);
-      const qBoq=qList.reduce((sum,p)=>sum+boqTotal(p),0);
-      if(qBudget===0 && qBoq===0) return "";
-      return `<div style="margin:8px 0"><div class="flex"><b style="font-size:12px">${q.name}</b><span class="muted">งบรวม ${money(qBudget)} / BOQ ${money(qBoq)}</span></div>
-        <div class="bar-bg" style="margin-top:3px"><div class="bar" style="width:${qBudget/maxValQ*100}%;background:#2864e8"></div></div>
-        <div class="bar-bg" style="height:8px;margin-top:3px"><div class="bar" style="width:${qBoq/maxValQ*100}%"></div></div>
-      </div>`;
-    }).join("")||'<div class="empty">ไม่มีโครงการในช่วงไตรมาสที่เลือก</div>';
+    $("yearlyChart").innerHTML=QUARTERS.map(q=>{
+      const qList=yearProjects.filter(p=>q.months.includes(Number((p.startDate||p.updatedAt||"").slice(5,7))));
+      const b=qList.reduce((sum,p)=>sum+(Number(p.budget)||0),0), qTotal=qList.reduce((sum,p)=>sum+boqTotal(p),0);
+      if(!b && !qTotal) return "";
+      return `<div style="margin:8px 0"><div class="flex"><b style="font-size:12px">${q.name}</b><span class="muted">งบรวม ${money(b)} / BOQ ${money(qTotal)}</span></div><div class="bar-bg" style="margin-top:3px"><div class="bar" style="width:${b/maxValQ*100}%;background:#2864e8"></div></div><div class="bar-bg" style="height:8px;margin-top:3px"><div class="bar" style="width:${qTotal/maxValQ*100}%"></div></div></div>`;
+    }).join("")||'<div class="empty">ไม่มีโครงการในไตรมาสที่เลือก</div>';
   }
 }
-function renderProjects(){$("projectsTable").innerHTML=projectTable(projects)}
+
+function projectTable(list){
+  if(!list.length)return '<div class="empty">ยังไม่มีข้อมูลโครงการ</div>';
+  return `<table><thead><tr><th>โครงการ/พื้นที่</th><th>หมวดหมู่</th><th>สถานะ</th><th>งบประมาณ / BOQ</th><th>สถานะงบ</th><th>ผู้รับผิดชอบ</th><th>จัดการ</th></tr></thead><tbody>${list.map(p=>`<tr>
+    <td><b>${esc(p.name)}</b><br><span class="muted">${esc(p.area||"-")}</span></td>
+    <td>${esc(p.category||"-")}</td>
+    <td>${statusBadge(p)}</td>
+    <td>งบ: ${money(p.budget)}<br>BOQ: ${money(boqTotal(p))}</td>
+    <td>${budgetBadge(p.budget, boqTotal(p))}</td>
+    <td>${esc(p.owner||"-")}</td>
+    <td><div class="actions">
+      <button class="small" data-open-page="boq" data-project-id="${esc(p.id)}">BOQ</button>
+      <button class="small" data-open-page="tor" data-project-id="${esc(p.id)}">TOR</button>
+      <button class="small" data-open-page="files" data-project-id="${esc(p.id)}">ไฟล์</button>
+      <button class="small" data-edit-project="${esc(p.id)}">แก้ไข</button>
+      <button class="small danger" data-delete-project="${esc(p.id)}">ลบ</button>
+    </div></td>
+  </tr>`).join("")}</tbody></table>`;
+}
+
+function renderKaizen(){
+  const selYear=$("kaizenYear").value||String(new Date().getFullYear());
+  const viewMode=$("kaizenViewMode").value;
+  const filtered=kaizens.filter(k=>(k.updatedAt||"").slice(0,4)===selYear);
+
+  $("kKaizenCount").textContent=filtered.length;
+  $("kKaizenDone").textContent=filtered.filter(k=>k.status==="เสร็จสิ้น").length;
+  $("kKaizenActive").textContent=filtered.filter(k=>k.status!=="เสร็จสิ้น").length;
+  $("kKaizenSaving").textContent=money(filtered.reduce((sum,k)=>sum+(Number(k.saving)||0),0));
+
+  if(viewMode==="monthly"){
+    $("kaizenChartTitle").textContent="📊 กราฟแสดงจำนวนงาน Kaizen ในแต่ละเดือน";
+    $("kaizenTableTitle").textContent="สรุปผลการดำเนินงาน Kaizen รายเดือน";
+    const counts=new Array(12).fill(0);
+    filtered.forEach(k=>{const m=Number((k.updatedAt||"").slice(5,7));if(m>=1&&m<=12)counts[m-1]++;});
+    const max=Math.max(...counts,1);
+    $("kaizenVerticalChart").innerHTML=`<div class="v-chart">${MONTH_NAMES.map((m,i)=>`<div class="v-col"><div class="v-num">${counts[i]}</div><div class="v-bar" style="height:${Math.max(Math.round(counts[i]/max*100),6)}%"></div><div class="v-label">${m}</div></div>`).join("")}</div>`;
+
+    $("kaizenSummaryTable").innerHTML=`<table><thead><tr><th>เดือน</th><th>จำนวน Kaizen</th><th>ผลประหยัดรวม</th><th>รายการ</th></tr></thead><tbody>${MONTH_NAMES.map((m,i)=>{
+      const mNum=i+1;
+      const list=filtered.filter(k=>Number((k.updatedAt||"").slice(5,7))===mNum);
+      const saving=list.reduce((s,k)=>s+(Number(k.saving)||0),0);
+      const details=list.map(k=>`<div>• <b>${esc(k.title)}</b> (${money(k.saving)}/ปี)</div>`).join("")||'<span class="muted">-</span>';
+      return `<tr><td><b>${m}</b></td><td><b>${list.length}</b> เรื่อง</td><td><b>${money(saving)}</b></td><td>${details}</td></tr>`;
+    }).join("")}</tbody></table>`;
+  }else{
+    $("kaizenChartTitle").textContent="📊 กราฟแสดงจำนวนงาน Kaizen ในแต่ละไตรมาส";
+    $("kaizenTableTitle").textContent="สรุปผลการดำเนินงาน Kaizen รายไตรมาส";
+    const qCounts=QUARTERS.map(q=>filtered.filter(k=>q.months.includes(Number((k.updatedAt||"").slice(5,7)))).length);
+    const max=Math.max(...qCounts,1);
+    $("kaizenVerticalChart").innerHTML=`<div class="v-chart">${QUARTERS.map((q,i)=>`<div class="v-col" style="min-width:110px"><div class="v-num">${qCounts[i]}</div><div class="v-bar" style="height:${Math.max(Math.round(qCounts[i]/max*100),6)}%"></div><div class="v-label">${q.name}</div></div>`).join("")}</div>`;
+
+    $("kaizenSummaryTable").innerHTML=`<table><thead><tr><th>ไตรมาส</th><th>จำนวน Kaizen</th><th>ผลประหยัดรวม</th><th>รายการ</th></tr></thead><tbody>${QUARTERS.map((q,i)=>{
+      const list=filtered.filter(k=>q.months.includes(Number((k.updatedAt||"").slice(5,7))));
+      const saving=list.reduce((s,k)=>s+(Number(k.saving)||0),0);
+      const details=list.map(k=>`<div>• <b>${esc(k.title)}</b> (${money(k.saving)}/ปี)</div>`).join("")||'<span class="muted">-</span>';
+      return `<tr><td><b>${q.name}</b></td><td><b>${list.length}</b> เรื่อง</td><td><b>${money(saving)}</b></td><td>${details}</td></tr>`;
+    }).join("")}</tbody></table>`;
+  }
+
+  $("kaizenTable").innerHTML=kaizens.length?`<table><thead><tr><th>หัวข้อ Kaizen</th><th>ผู้รับผิดชอบ</th><th>สถานะ</th><th>ปัญหา / แนวทางแก้ไข</th><th>ผลประหยัด/ปี</th><th>เอกสาร/รูปภาพ</th><th>จัดการ</th></tr></thead><tbody>${kaizens.map(k=>`<tr>
+    <td><b>${esc(k.title)}</b></td>
+    <td>${esc(k.owner)}</td>
+    <td><span class="badge" style="background:${k.status==='เสร็จสิ้น'?'#d1fae5':'#fef3c7'};color:${k.status==='เสร็จสิ้น'?'#065f46':'#92400e'}">${esc(k.status)}</span></td>
+    <td><b>Before:</b> ${esc(k.before||"-")}<br><b>After:</b> ${esc(k.after||"-")}</td>
+    <td><b>${money(k.saving)}</b></td>
+    <td>${k.url?`<a href="${esc(fixImageUrl(k.url))}" target="_blank" style="color:var(--blue);text-decoration:underline">🔗 เปิดดูเอกสาร</a>`:'<span class="muted">-</span>'}</td>
+    <td><div class="actions"><button class="small" data-edit-kaizen="${k.id}">แก้ไข</button><button class="small danger" data-del-kaizen="${k.id}">ลบ</button></div></td>
+  </tr>`).join("")}</tbody></table>`:'<div class="empty">ยังไม่มีงาน Kaizen ในระบบ</div>';
+}
+
+function renderOpl(){
+  const selYear=$("oplYear").value||String(new Date().getFullYear());
+  const viewMode=$("oplViewMode").value;
+  const filtered=opls.filter(o=>(o.updatedAt||"").slice(0,4)===selYear);
+
+  $("kOplCount").textContent=filtered.length;
+  $("kOplSafety").textContent=filtered.filter(o=>o.category==="ความปลอดภัย").length;
+  $("kOplMachine").textContent=filtered.filter(o=>o.category==="เครื่องจักร/กระบวนการ").length;
+  $("kOplQuality").textContent=filtered.filter(o=>o.category==="คุณภาพงาน").length;
+
+  if(viewMode==="monthly"){
+    $("oplChartTitle").textContent="📊 กราฟแสดงจำนวนใบ OPL ในแต่ละเดือน";
+    $("oplTableTitle").textContent="สรุปผลการจัดทำ OPL รายเดือน";
+    const counts=new Array(12).fill(0);
+    filtered.forEach(o=>{const m=Number((o.updatedAt||"").slice(5,7));if(m>=1&&m<=12)counts[m-1]++;});
+    const max=Math.max(...counts,1);
+    $("oplVerticalChart").innerHTML=`<div class="v-chart">${MONTH_NAMES.map((m,i)=>`<div class="v-col"><div class="v-num">${counts[i]}</div><div class="v-bar" style="height:${Math.max(Math.round(counts[i]/max*100),6)}%"></div><div class="v-label">${m}</div></div>`).join("")}</div>`;
+
+    $("oplSummaryTable").innerHTML=`<table><thead><tr><th>เดือน</th><th>จำนวน OPL</th><th>หมวดหมู่หลัก</th><th>รายการ</th></tr></thead><tbody>${MONTH_NAMES.map((m,i)=>{
+      const mNum=i+1;
+      const list=filtered.filter(o=>Number((o.updatedAt||"").slice(5,7))===mNum);
+      const details=list.map(o=>`<div>• <b>${esc(o.title)}</b> (${esc(o.category)})</div>`).join("")||'<span class="muted">-</span>';
+      return `<tr><td><b>${m}</b></td><td><b>${list.length}</b> แผ่น</td><td>-</td><td>${details}</td></tr>`;
+    }).join("")}</tbody></table>`;
+  }else{
+    $("oplChartTitle").textContent="📊 กราฟแสดงจำนวนใบ OPL ในแต่ละไตรมาส";
+    $("oplTableTitle").textContent="สรุปผลการจัดทำ OPL รายไตรมาส";
+    const qCounts=QUARTERS.map(q=>filtered.filter(o=>q.months.includes(Number((o.updatedAt||"").slice(5,7)))).length);
+    const max=Math.max(...qCounts,1);
+    $("oplVerticalChart").innerHTML=`<div class="v-chart">${QUARTERS.map((q,i)=>`<div class="v-col" style="min-width:110px"><div class="v-num">${qCounts[i]}</div><div class="v-bar" style="height:${Math.max(Math.round(qCounts[i]/max*100),6)}%"></div><div class="v-label">${q.name}</div></div>`).join("")}</div>`;
+
+    $("oplSummaryTable").innerHTML=`<table><thead><tr><th>ไตรมาส</th><th>จำนวน OPL</th><th>หมวดหมู่หลัก</th><th>รายการ</th></tr></thead><tbody>${QUARTERS.map((q,i)=>{
+      const list=filtered.filter(o=>q.months.includes(Number((o.updatedAt||"").slice(5,7))));
+      const details=list.map(o=>`<div>• <b>${esc(o.title)}</b> (${esc(o.category)})</div>`).join("")||'<span class="muted">-</span>';
+      return `<tr><td><b>${q.name}</b></td><td><b>${list.length}</b> แผ่น</td><td>-</td><td>${details}</td></tr>`;
+    }).join("")}</tbody></table>`;
+  }
+
+  $("oplTable").innerHTML=opls.length?`<table><thead><tr><th>หัวข้อ OPL</th><th>หมวดหมู่</th><th>ผู้จัดทำ</th><th>สาระสำคัญ</th><th>เอกสาร / รูปภาพ OPL</th><th>จัดการ</th></tr></thead><tbody>${opls.map(o=>`<tr>
+    <td><b>${esc(o.title)}</b></td>
+    <td><span class="badge" style="background:#e0f2fe;color:#0369a1">${esc(o.category)}</span></td>
+    <td>${esc(o.author)}</td>
+    <td><span class="muted">${esc(o.desc||"-")}</span></td>
+    <td><a href="${esc(fixImageUrl(o.url))}" target="_blank" style="color:var(--blue);text-decoration:underline">🔗 เปิดดู OPL</a></td>
+    <td><div class="actions"><button class="small" data-edit-opl="${o.id}">แก้ไข</button><button class="small danger" data-del-opl="${o.id}">ลบ</button></div></td>
+  </tr>`).join("")}</tbody></table>`:'<div class="empty">ยังไม่มีใบความรู้ OPL ในระบบ</div>';
+}
+
 function renderBoq(){
-  const project=selectedProject();
+  const project=projects.find(p=>p.id===selectedProjectId);
   if(!project){$("boqContent").innerHTML='<div class="empty">เพิ่มโครงการก่อนจึงจะจัดทำ BOQ ได้</div>';return}
   const rows=project.boq||[];
-  const rowsHtml=rows.length?`<div class="table-wrap"><table><thead><tr><th>รายการงาน</th><th>รายละเอียด</th><th>จำนวน</th><th>หน่วย</th><th>ราคาต่อหน่วย</th><th>รวม</th><th>จัดการ</th></tr></thead><tbody>${rows.map(row=>`<tr>
-    <td>${esc(row.item)}</td><td>${esc(row.spec||"-")}</td><td>${Number(row.qty)||0}</td><td>${esc(row.unit||"-")}</td>
-    <td>${money(row.price)}</td><td>${money((Number(row.qty)||0)*(Number(row.price)||0))}</td>
-    <td><div class="actions"><button class="small" data-edit-boq="${esc(row.id)}">แก้ไข</button><button class="small danger" data-delete-boq="${esc(row.id)}">ลบ</button></div></td>
-  </tr>`).join("")}</tbody></table></div>`:'<div class="empty">ยังไม่มีรายการ BOQ</div>';
+  const bTotal=boqTotal(project);
   $("boqContent").innerHTML=`<div class="section">
-    <h3>${esc(project.name)}</h3>${rowsHtml}
+    <h3>${esc(project.name)}</h3>
+    ${rows.length?`<table><thead><tr><th>รายการ</th><th>จำนวน</th><th>หน่วย</th><th>ราคา/หน่วย</th><th>รวม</th><th>จัดการ</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.item)}</td><td>${r.qty}</td><td>${esc(r.unit)}</td><td>${money(r.price)}</td><td>${money(r.qty*r.price)}</td><td><button class="small danger" data-del-boq="${r.id}">ลบ</button></td></tr>`).join("")}</tbody></table>`:'<div class="empty">ยังไม่มีรายการ BOQ</div>'}
     <form id="boqForm" class="form-grid" style="margin-top:12px">
-      <input type="hidden" name="rowId" value="">
-      <div><label>รายการงาน *</label><input name="item" required placeholder="เช่น งานทาสีผนัง"></div>
-      <div><label>รายละเอียด/คุณลักษณะ</label><input name="spec" placeholder="วัสดุหรือขอบเขตงาน"></div>
-      <div><label>จำนวน *</label><input name="qty" type="number" min="0" step="0.001" required></div>
-      <div><label>หน่วย *</label><input name="unit" required placeholder="ตร.ม., ชุด, งาน"></div>
-      <div><label>ราคาต่อหน่วย (บาท) *</label><input name="price" type="number" min="0" step="0.01" required></div>
-      <div class="actions" style="align-items:end"><button class="primary" type="submit" id="saveBoqButton">＋ เพิ่มรายการ BOQ</button><button type="button" id="cancelBoqEdit" hidden>ยกเลิกแก้ไข</button></div>
+      <div><label>รายการ *</label><input name="item" required placeholder="ชื่อวัสดุ/งาน"></div>
+      <div><label>จำนวน *</label><input name="qty" type="number" step="0.001" required></div>
+      <div><label>หน่วย *</label><input name="unit" required placeholder="ตร.ม., ชุด"></div>
+      <div><label>ราคาต่อหน่วย *</label><input name="price" type="number" step="0.01" required></div>
+      <div class="wide"><button class="primary" type="submit">＋ เพิ่มรายการ BOQ</button></div>
     </form>
-    <div class="summary" style="margin-top:12px"><b>งบประมาณ:</b> ${money(project.budget)}<br><b>ยอด BOQ รวม:</b> ${money(boqTotal(project))}<br><b>งบประมาณคงเหลือ:</b> ${money((Number(project.budget)||0)-boqTotal(project))}</div>
-    <div class="actions" style="margin-top:10px"><button class="dark" id="exportSelectedBoq">ส่งออก BOQ โครงการนี้ CSV</button></div>
+    <div class="summary" style="margin-top:12px"><b>งบประมาณ:</b> ${money(project.budget)} | <b>ยอด BOQ:</b> ${money(bTotal)}</div>
   </div>`;
-  if(editingBoqId){
-    const row=rows.find(item=>item.id===editingBoqId);
-    if(row){
-      const form=$("boqForm");
-      form.elements.rowId.value=row.id;form.elements.item.value=row.item||"";form.elements.spec.value=row.spec||"";
-      form.elements.qty.value=row.qty??0;form.elements.unit.value=row.unit||"";form.elements.price.value=row.price??0;
-      $("saveBoqButton").textContent="บันทึกการแก้ไข";$("cancelBoqEdit").hidden=false;
-    }else editingBoqId="";
-  }
 }
+
 function renderTor(){
-  const project=selectedProject();
+  const project=projects.find(p=>p.id===selectedProjectId);
   if(!project){$("torContent").innerHTML='<div class="empty">เพิ่มโครงการก่อนจึงจะบันทึก TOR ได้</div>';return}
   $("torContent").innerHTML=`<div class="section"><h3>${esc(project.name)}</h3>
-    <label for="torText">ขอบเขตงานและข้อกำหนด TOR</label>
-    <textarea id="torText" style="min-height:220px" placeholder="บันทึกขอบเขตงาน คุณสมบัติผู้รับจ้าง มาตรฐาน และเงื่อนไขการส่งมอบ">${esc(project.tor||"")}</textarea>
-    <p class="notice" style="margin-top:10px">สามารถบันทึกขอบเขตงานและข้อกำหนดได้ที่นี่ ข้อมูลจะบันทึกตรงไปที่ Supabase</p><button class="primary" id="saveTor" style="margin-top:10px">บันทึก TOR</button></div>`;
+    <label>ขอบเขตงานและข้อกำหนด TOR</label>
+    <textarea id="torText" style="min-height:220px">${esc(project.tor||"")}</textarea>
+    <button class="primary" id="saveTor" style="margin-top:10px">บันทึก TOR</button></div>`;
 }
+
 function renderFiles(){
-  const project=selectedProject();
+  const project=projects.find(p=>p.id===selectedProjectId);
   if(!project){$("fileContent").innerHTML='<div class="empty">เพิ่มโครงการก่อนจึงจะจัดการไฟล์ได้</div>';return}
-  
+  const imgs=project.images||[];
   const docs=project.documents||[];
-  const images=project.images||[];
-
-  const docsHtml=docs.length?`<table><thead><tr><th>ชื่อเอกสาร</th><th>ประเภท/ลิงก์</th><th>จัดการ</th></tr></thead><tbody>${docs.map(d=>`<tr><td><b>${esc(d.name)}</b></td><td><a href="${esc(d.url)}" target="_blank" style="color:var(--blue);text-decoration:underline">🔗 เปิดลิงก์เอกสาร</a></td><td><button class="small danger" data-del-doc="${d.id}">ลบ</button></td></tr>`).join("")}</tbody></table>`:'<span class="muted">ยังไม่มีเอกสารแนบ</span>';
-  
-  const imgsHtml=images.length?`<div class="thumb-grid">${images.map(img=>`<div class="thumb"><a href="${esc(img.url)}" target="_blank"><img src="${esc(img.url)}" alt="รูปหน้างาน" title="คลิกเพื่อดูรูปขนาดใหญ่"></a><div style="font-size:11px;margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(img.name)}</div><button class="small danger" style="margin-top:4px;padding:2px 4px;font-size:10px;width:100%" data-del-img="${img.id}">ลบ</button></div>`).join("")}</div>`:'<span class="muted">ยังไม่มีรูปภาพหน้างาน</span>';
-
   $("fileContent").innerHTML=`<div class="section">
     <h3>${esc(project.name)}</h3>
-    
-    <div style="margin-top:15px">
-      <h4>📂 เอกสารสำคัญโครงการ (PDF / Word / Links)</h4>
-      ${docsHtml}
-      <form id="docForm" style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
-        <input name="docName" placeholder="ชื่อเอกสาร เช่น สัญญาจ้าง.pdf" required style="flex:1;min-width:180px">
-        <input name="docUrl" placeholder="วางลิงก์ไฟล์ (เช่น https://...)" required style="flex:2;min-width:220px">
-        <button class="primary" type="submit">＋ เพิ่มเอกสาร</button>
-      </form>
-    </div>
-
-    <div style="margin-top:25px;border-top:1px solid var(--line);padding-top:15px">
-      <h4>📸 รูปภาพหน้างาน (รองรับลิงก์รูปภาพ แสดงผลทันที)</h4>
-      ${imgsHtml}
-      <form id="imgForm" style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
-        <input name="imgName" placeholder="ชื่อรูป เช่น หน้างานโซน A" required style="flex:1;min-width:180px">
-        <input name="imgUrl" placeholder="วางลิงก์รูปภาพ (เช่น https://...)" required style="flex:2;min-width:220px">
-        <button class="primary" type="submit">＋ เพิ่มรูปภาพ</button>
-      </form>
-    </div>
+    <h4>📸 รูปภาพหน้างาน (คลิกเพื่อดูรูปใหญ่)</h4>
+    <div class="thumb-grid">${imgs.map(img=>`<div class="thumb"><img src="${esc(fixImageUrl(img.url))}" alt="" onclick="openLightbox('${esc(img.url)}','${esc(img.name)}')"><div style="font-size:11px;margin-top:4px">${esc(img.name)}</div><button class="small danger" style="margin-top:4px;width:100%" data-del-img="${img.id}">ลบ</button></div>`).join("")}</div>
+    <form id="imgForm" style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+      <input name="imgName" placeholder="ชื่อรูป" required style="flex:1">
+      <input name="imgUrl" placeholder="ลิงก์รูปภาพ หรือ Google Drive" required style="flex:2">
+      <button class="primary" type="submit">＋ เพิ่มรูปภาพ</button>
+    </form>
   </div>`;
 }
-function renderLinkedSections(){syncProjectSelectors();renderBoq();renderTor();renderFiles()}
-function renderAll(){fillFixedOptions();renderDashboard();renderYearly();renderProjects();renderLinkedSections()}
-async function reloadProjects(){
-  try{
-    projects=await getAllProjects();
-    projects.sort((a,b)=>String(b.updatedAt||"").localeCompare(String(a.updatedAt||"")));
-    if(!projects.some(project=>project.id===selectedProjectId))selectedProjectId=projects[0]?.id||"";
-    renderAll();
-  }catch(error){showToast("โหลดข้อมูลจาก Supabase ไม่สำเร็จ: "+error.message)}
+
+window.openLightbox=(url,name)=>{
+  $("lightboxImg").src=fixImageUrl(url);
+  $("lightboxTitle").textContent=name||"ภาพหน้างาน";
+  $("lightboxModal").showModal();
+};
+
+function renderAll(){
+  fillFixedOptions();
+  renderDashboard();
+  renderYearly();
+  renderKaizen();
+  renderOpl();
+  $("projectsTable").innerHTML=projectTable(projects);
+  renderBoq();
+  renderTor();
+  renderFiles();
 }
-function openProjectDialog(project=null){
-  $("projectForm").reset();$("pId").value=project?.id||"";
-  $("projectDialogTitle").textContent=project?"แก้ไขโครงการ":"เพิ่มโครงการ";
-  $("pName").value=project?.name||"";$("pCategory").value=project?.category||"";
-  $("pStatus").value=String(project?.status??0);$("pBudget").value=project?.budget??0;
-  $("pStartDate").value=project?.startDate||"";$("pEndDate").value=project?.endDate||"";
-  $("pArea").value=project?.area||"";
-  $("pOwner").value=project?.owner||"";$("pContractor").value=project?.contractor||"";
-  $("pNotes").value=project?.notes||"";$("projectDialog").showModal();
+
+function fillFixedOptions(){
+  const allCats=[...new Set([...DEFAULT_CATEGORIES, ...projects.map(p=>p.category).filter(Boolean)])];
+  $("filterCategory").innerHTML='<option value="">ทุกหมวดหมู่</option>'+allCats.map(cat=>`<option>${esc(cat)}</option>`).join("");
+  $("filterStatus").innerHTML='<option value="">ทุกสถานะ</option>'+STATUSES.map((st,i)=>`<option value="${i}">${i+1}. ${esc(st)}</option>`).join("");
+  $("categoryList").innerHTML=allCats.map(cat=>`<option value="${esc(cat)}">`).join("");
+  $("pStatus").innerHTML=STATUSES.map((st,i)=>`<option value="${i}">${i+1}. ${esc(st)}</option>`).join("");
+  $("filterMonth").innerHTML='<option value="">ทุกเดือน</option>'+MONTH_NAMES.map((m,i)=>`<option value="${i+1}">${m}</option>`).join("");
+  
+  let years=["2026","2027","2028","2029","2030","2031"];
+  projects.forEach(p=>{const y=(p.startDate||p.updatedAt||"").slice(0,4);if(y && !years.includes(y)) years.push(y);});
+  kaizens.forEach(k=>{const y=(k.updatedAt||"").slice(0,4);if(y && !years.includes(y)) years.push(y);});
+  opls.forEach(o=>{const y=(o.updatedAt||"").slice(0,4);if(y && !years.includes(y)) years.push(y);});
+  years.sort();
+
+  ["filterYear","kaizenYear","oplYear"].forEach(id=>{
+    const sel=$(id);
+    if(sel){
+      const prev=sel.value||String(new Date().getFullYear());
+      sel.innerHTML=years.map(y=>`<option value="${y}">${y}</option>`).join("");
+      if(years.includes(prev)) sel.value=prev;
+    }
+  });
+
+  const options=projects.length?projects.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join(""):'<option value="">ไม่มีโครงการ</option>';
+  ["boqProject","torProject","fileProject"].forEach(id=>{if($(id))$(id).innerHTML=options;if($(id)&&selectedProjectId)$(id).value=selectedProjectId;});
 }
+
 function goToPage(pageId){
-  document.querySelectorAll(".tab").forEach(button=>button.classList.toggle("active",button.dataset.page===pageId));
-  document.querySelectorAll(".page").forEach(page=>page.classList.toggle("active",page.id===pageId));
+  document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.page===pageId));
+  document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===pageId));
 }
 
 ["boqProject","torProject","fileProject"].forEach(id=>$(id).addEventListener("change",()=>selectProject($(id).value)));
-document.querySelectorAll(".tab").forEach(button=>button.addEventListener("click",()=>goToPage(button.dataset.page)));
+function selectProject(id){selectedProjectId=id;fillFixedOptions();renderBoq();renderTor();renderFiles();}
+
+document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>goToPage(b.dataset.page)));
 $("filterCategory").addEventListener("change",renderDashboard);
 $("filterStatus").addEventListener("change",renderDashboard);
 $("search").addEventListener("input",renderDashboard);
 $("filterYear").addEventListener("change",renderYearly);
 $("filterMonth").addEventListener("change",renderYearly);
 $("viewMode").addEventListener("change",renderYearly);
-$("clearFilters").addEventListener("click",()=>{$("filterCategory").value="";$("filterStatus").value="";$("search").value="";renderDashboard()});
+$("kaizenYear").addEventListener("change",renderKaizen);
+$("kaizenViewMode").addEventListener("change",renderKaizen);
+$("oplYear").addEventListener("change",renderOpl);
+$("oplViewMode").addEventListener("change",renderOpl);
+$("clearFilters").addEventListener("click",()=>{jsonResetFilters();renderDashboard();});
+function jsonResetFilters(){$("filterCategory").value="";$("filterStatus").value="";$("search").value="";}
+
 $("showAllProjects").addEventListener("click",()=>goToPage("projects"));
 $("addProject").addEventListener("click",()=>openProjectDialog());
 $("addProject2").addEventListener("click",()=>openProjectDialog());
 $("closeProject").addEventListener("click",()=>$("projectDialog").close());
 $("cancelProject").addEventListener("click",()=>$("projectDialog").close());
 
-$("projectForm").addEventListener("submit",async event=>{
-  event.preventDefault();
-  try{
-    const id=$("pId").value||uid();
-    const old=await getProject(id);
-    const project={...(old||{}),id,name:$("pName").value.trim(),category:$("pCategory").value.trim(),
-      status:Number($("pStatus").value),budget:Number($("pBudget").value)||0,
-      startDate:$("pStartDate").value,endDate:$("pEndDate").value,
-      area:$("pArea").value.trim(),owner:$("pOwner").value.trim(),contractor:$("pContractor").value.trim(),
-      notes:$("pNotes").value.trim(),boq:old?.boq||[],tor:old?.tor||"",documents:old?.documents||[],images:old?.images||[],updatedAt:new Date().toISOString()};
-    await saveProject(project);selectedProjectId=project.id;$("projectDialog").close();
-    await reloadProjects();showToast("บันทึกโครงการลง Supabase แล้ว");
-  }catch(error){showToast("บันทึกไม่สำเร็จ: "+error.message)}
+function openProjectDialog(p=null){
+  $("projectForm").reset();$("pId").value=p?.id||"";
+  $("projectDialogTitle").textContent=p?"แก้ไขโครงการ":"เพิ่มโครงการ";
+  $("pName").value=p?.name||"";$("pCategory").value=p?.category||"";
+  $("pStatus").value=String(p?.status??0);$("pBudget").value=p?.budget??0;
+  $("pStartDate").value=p?.startDate||"";$("pEndDate").value=p?.endDate||"";
+  $("pArea").value=p?.area||"";$("pOwner").value=p?.owner||"";$("pContractor").value=p?.contractor||"";$("pNotes").value=p?.notes||"";
+  $("projectDialog").showModal();
+}
+
+$("projectForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const id=$("pId").value||uid();
+  const old=projects.find(x=>x.id===id)||{};
+  const proj={...old,id,name:$("pName").value.trim(),category:$("pCategory").value.trim(),status:Number($("pStatus").value),budget:Number($("pBudget").value)||0,startDate:$("pStartDate").value,endDate:$("pEndDate").value,area:$("pArea").value.trim(),owner:$("pOwner").value.trim(),contractor:$("pContractor").value.trim(),notes:$("pNotes").value.trim(),boq:old.boq||[],images:old.images||[],documents:old.documents||[],tor:old.tor||"",updatedAt:new Date().toISOString()};
+  await saveRecord(id,proj);
+  $("projectDialog").close();
+  await loadAllData();
+  showToast("บันทึกโครงการสำเร็จ");
 });
 
-document.addEventListener("click",async event=>{
-  const open=event.target.closest("[data-open-page]");
-  const editProject=event.target.closest("[data-edit-project]");
-  const deleteProject=event.target.closest("[data-delete-project]");
-  const editBoq=event.target.closest("[data-edit-boq]");
-  const deleteBoq=event.target.closest("[data-delete-boq]");
-  const delDoc=event.target.closest("[data-del-doc]");
-  const delImg=event.target.closest("[data-del-img]");
-  try{
-    if(open){selectProject(open.dataset.projectId);goToPage(open.dataset.openPage);return}
-    if(editProject){const project=await getProject(editProject.dataset.editProject);if(project)openProjectDialog(project);return}
-    if(deleteProject){
-      const project=await getProject(deleteProject.dataset.deleteProject);
-      if(project&&confirm(`ลบโครงการ “${project.name}” จากระบบหรือไม่?`)){
-        await removeProject(project.id);if(selectedProjectId===project.id)selectedProjectId="";
-        await reloadProjects();showToast("ลบโครงการแล้ว");
-      }
-      return;
-    }
-    if(editBoq){editingBoqId=editBoq.dataset.editBoq;renderBoq();$("boqForm").scrollIntoView({behavior:"smooth",block:"center"});return}
-    if(deleteBoq){
-      const project=selectedProject();
-      if(project&&confirm("ลบรายการ BOQ นี้หรือไม่?")){
-        project.boq=(project.boq||[]).filter(row=>row.id!==deleteBoq.dataset.deleteBoq);
-        project.updatedAt=new Date().toISOString();await saveProject(project);editingBoqId="";
-        await reloadProjects();showToast("ลบรายการ BOQ แล้ว");
-      }
-      return;
-    }
-    if(delDoc){
-      const project=selectedProject();
-      if(project&&confirm("ลบเอกสารนี้หรือไม่?")){
-        project.documents=(project.documents||[]).filter(d=>d.id!==delDoc.dataset.delDoc);
-        project.updatedAt=new Date().toISOString();await saveProject(project);
-        await reloadProjects();showToast("ลบเอกสารแล้ว");
-      }
-      return;
-    }
-    if(delImg){
-      const project=selectedProject();
-      if(project&&confirm("ลบรูปภาพนี้หรือไม่?")){
-        project.images=(project.images||[]).filter(i=>i.id!==delImg.dataset.delImg);
-        project.updatedAt=new Date().toISOString();await saveProject(project);
-        await reloadProjects();showToast("ลบรูปภาพแล้ว");
-      }
-      return;
-    }
-    if(event.target.id==="cancelBoqEdit"){editingBoqId="";renderBoq();return}
-    if(event.target.id==="exportSelectedBoq"){const project=selectedProject();if(project)exportBoqCsv([project]);return}
-    if(event.target.id==="saveTor"){
-      const project=selectedProject();
-      if(project){project.tor=$("torText").value;project.updatedAt=new Date().toISOString();await saveProject(project);await reloadProjects();showToast("บันทึก TOR ลง Supabase แล้ว")}
-      return;
-    }
-  }catch(error){showToast("ดำเนินการไม่สำเร็จ: "+error.message)}
+// Kaizen actions
+$("addKaizenBtn").addEventListener("click",()=>{
+  $("kaizenForm").reset();$("kId").value="";
+  $("kaizenDialogTitle").textContent="เพิ่มงาน Kaizen";
+  $("kaizenDialog").showModal();
+});
+$("kaizenForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const id=$("kId").value||"kaizen_"+uid();
+  const kObj={
+    title:$("kTitle").value.trim(),owner:$("kOwner").value.trim(),status:$("kStatus").value,
+    before:$("kBefore").value.trim(),after:$("kAfter").value.trim(),
+    cost:Number($("kCost").value)||0,saving:Number($("kSaving").value)||0,url:$("kUrl").value.trim(),updatedAt:new Date().toISOString()
+  };
+  await saveRecord(id,kObj);
+  $("kaizenDialog").close();
+  await loadAllData();
+  showToast("บันทึก Kaizen สำเร็จ");
 });
 
-document.addEventListener("submit",async event=>{
-  if(event.target.id==="boqForm"){
-    event.preventDefault();
-    try{
-      const project=selectedProject();
-      if(!project){showToast("กรุณาเลือกโครงการ");return}
-      const formData=new FormData(event.target);
-      const rowId=String(formData.get("rowId")||"");
-      const row={id:rowId||uid(),item:String(formData.get("item")||"").trim(),spec:String(formData.get("spec")||"").trim(),
-        qty:Number(formData.get("qty"))||0,unit:String(formData.get("unit")||"").trim(),price:Number(formData.get("price"))||0};
-      project.boq=project.boq||[];
-      const index=project.boq.findIndex(item=>item.id===rowId);
-      if(index>=0)project.boq[index]=row;else project.boq.push(row);
-      project.updatedAt=new Date().toISOString();await saveProject(project);editingBoqId="";
-      await reloadProjects();showToast(index>=0?"แก้ไขรายการ BOQ แล้ว":"เพิ่มรายการ BOQ แล้ว");
-    }catch(error){showToast("บันทึก BOQ ไม่สำเร็จ: "+error.message)}
+// OPL actions
+$("addOplBtn").addEventListener("click",()=>{
+  $("oplForm").reset();$("oplId").value="";
+  $("oplDialogTitle").textContent="เพิ่มใบความรู้ OPL";
+  $("oplDialog").showModal();
+});
+$("oplForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const id=$("oplId").value||"opl_"+uid();
+  const oObj={
+    title:$("oplTitle").value.trim(),category:$("oplCategory").value,author:$("oplAuthor").value.trim(),
+    url:$("oplUrl").value.trim(),desc:$("oplDesc").value.trim(),updatedAt:new Date().toISOString()
+  };
+  await saveRecord(id,oObj);
+  $("oplDialog").close();
+  await loadAllData();
+  showToast("บันทึก OPL สำเร็จ");
+});
+
+document.addEventListener("click",async e=>{
+  const editProj=e.target.closest("[data-edit-project]");
+  const delProj=e.target.closest("[data-delete-project]");
+  const openPage=e.target.closest("[data-open-page]");
+  const editK=e.target.closest("[data-edit-kaizen]");
+  const delK=e.target.closest("[data-del-kaizen]");
+  const editO=e.target.closest("[data-edit-opl]");
+  const delO=e.target.closest("[data-del-opl]");
+  const delImg=e.target.closest("[data-del-img]");
+  const delBoq=e.target.closest("[data-del-boq]");
+
+  if(openPage){selectedProjectId=openPage.dataset.projectId;goToPage(openPage.dataset.openPage);return;}
+  if(editProj){const p=projects.find(x=>x.id===editProj.dataset.editProject);if(p)openProjectDialog(p);return;}
+  if(delProj&&confirm("ต้องการลบโครงการนี้?")){await removeRecord(delProj.dataset.deleteProject);await loadAllData();showToast("ลบโครงการแล้ว");return;}
+  
+  if(editK){
+    const k=kaizens.find(x=>x.id===editK.dataset.editKaizen);
+    if(k){
+      $("kId").value=k.id;$("kTitle").value=k.title||"";$("kOwner").value=k.owner||"";$("kStatus").value=k.status||"วางแผน";
+      $("kBefore").value=k.before||"";$("kAfter").value=k.after||"";$("kCost").value=k.cost||0;$("kSaving").value=k.saving||0;$("kUrl").value=k.url||"";
+      $("kaizenDialogTitle").textContent="แก้ไขงาน Kaizen";$("kaizenDialog").showModal();
+    }
+    return;
   }
-  if(event.target.id==="docForm"){
-    event.preventDefault();
-    try{
-      const project=selectedProject();
-      if(!project)return;
-      const fd=new FormData(event.target);
-      project.documents=project.documents||[];
-      project.documents.push({id:uid(),name:String(fd.get("docName")).trim(),url:String(fd.get("docUrl")).trim()});
-      project.updatedAt=new Date().toISOString();await saveProject(project);
-      await reloadProjects();showToast("เพิ่มเอกสารเรียบร้อยแล้ว");
-    }catch(e){showToast("เพิ่มเอกสารไม่สำเร็จ: "+e.message)}
+  if(delK&&confirm("ลบงาน Kaizen นี้?")){await removeRecord(delK.dataset.delKaizen);await loadAllData();showToast("ลบ Kaizen แล้ว");return;}
+
+  if(editO){
+    const o=opls.find(x=>x.id===editO.dataset.editOpl);
+    if(o){
+      $("oplId").value=o.id;$("oplTitle").value=o.title||"";$("oplCategory").value=o.category||"ความปลอดภัย";
+      $("oplAuthor").value=o.author||"";$("oplUrl").value=o.url||"";$("oplDesc").value=o.desc||"";
+      $("oplDialogTitle").textContent="แก้ไขใบความรู้ OPL";$("oplDialog").showModal();
+    }
+    return;
   }
-  if(event.target.id==="imgForm"){
-    event.preventDefault();
-    try{
-      const project=selectedProject();
-      if(!project)return;
-      const fd=new FormData(event.target);
-      project.images=project.images||[];
-      project.images.push({id:uid(),name:String(fd.get("imgName")).trim(),url:String(fd.get("imgUrl")).trim()});
-      project.updatedAt=new Date().toISOString();await saveProject(project);
-      await reloadProjects();showToast("เพิ่มรูปภาพเรียบร้อยแล้ว");
-    }catch(e){showToast("เพิ่มรูปภาพไม่สำเร็จ: "+e.message)}
+  if(delO&&confirm("ลบใบ OPL นี้?")){await removeRecord(delO.dataset.delOpl);await loadAllData();showToast("ลบ OPL แล้ว");return;}
+
+  if(delImg){
+    const p=projects.find(x=>x.id===selectedProjectId);
+    if(p&&confirm("ลบรูปภาพนี้?")){p.images=(p.images||[]).filter(i=>i.id!==delImg.dataset.delImg);await saveRecord(p.id,p);await loadAllData();showToast("ลบรูปภาพแล้ว");}
+  }
+  if(delBoq){
+    const p=projects.find(x=>x.id===selectedProjectId);
+    if(p&&confirm("ลบรายการ BOQ นี้?")){p.boq=(p.boq||[]).filter(b=>b.id!==delBoq.dataset.delBoq);await saveRecord(p.id,p);await loadAllData();showToast("ลบรายการ BOQ แล้ว");}
+  }
+  if(e.target.id==="saveTor"){
+    const p=projects.find(x=>x.id===selectedProjectId);
+    if(p){p.tor=$("torText").value;await saveRecord(p.id,p);showToast("บันทึก TOR สำเร็จ");}
   }
 });
 
-function csvQuote(value){
-  let text=String(value??"");if(/^[=+\-@]/.test(text))text="'"+text;
-  return '"'+text.replace(/"/g,'""')+'"';
-}
-function exportBoqCsv(projectList){
-  const rows=[["โครงการ","หมวดหมู่","สถานะ","รายการงาน","รายละเอียด","จำนวน","หน่วย","ราคาต่อหน่วย","รวมรายการ","งบประมาณ"]];
-  projectList.forEach(project=>(project.boq||[]).forEach(row=>rows.push([
-    project.name,project.category,STATUSES[Number(project.status)]||"",row.item,row.spec||"",Number(row.qty)||0,
-    row.unit||"",Number(row.price)||0,(Number(row.qty)||0)*(Number(row.price)||0),Number(project.budget)||0
-  ])));
-  if(rows.length===1)rows.push(["ไม่มีรายการ BOQ","","","","","","","","",""]);
-  const csv="\ufeff"+rows.map(row=>row.map(csvQuote).join(",")).join("\r\n");
-  const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
-  const link=document.createElement("a");link.href=url;link.download="SHERA-BOQ.csv";link.click();
-  setTimeout(()=>URL.revokeObjectURL(url),1200);showToast("ส่งออก BOQ CSV แล้ว");
-}
-$("exportCsv").addEventListener("click",()=>exportBoqCsv(visibleProjects()));
-
-async function exportPowerPoint(){
-  const Pptx=window.pptxgen||window.PptxGenJS||window.pptxgenjs;
-  if(!Pptx){showToast("ส่งออก PPT ไม่สำเร็จ กรุณาเชื่อมต่ออินเทอร์เน็ตแล้วลองใหม่");return}
-  const list=visibleProjects();
-  const ppt=new Pptx();
-  ppt.layout="LAYOUT_WIDE";
-  ppt.author="SHERA";
-  ppt.title="SHERA Project Dashboard & Complete Overview";
-
-  let slide=ppt.addSlide();
-  slide.background={color:"F3F7F5"};
-  slide.addShape(ppt.ShapeType.rect,{x:0,y:0,w:13.333,h:.9,fill:{color:"15966F"}});
-  slide.addText("SHERA",{x:.5,y:.2,w:2,h:.5,fontFace:"Arial",fontSize:24,bold:true,italic:true,color:"FFFFFF",margin:0});
-  slide.addText("FACILITY IMPROVEMENT · PROJECT DASHBOARD & COMPLETE REPORT",{x:2.5,y:.3,w:10,h:.3,fontFace:"Arial",fontSize:13,color:"FFFFFF",margin:0});
-  slide.addText("รายงานสรุปผลการดำเนินงานและภาพรวมโครงการทั้งหมด",{x:.5,y:1.6,w:10,h:.5,fontFace:"Arial",fontSize:22,bold:true,color:"172B45",margin:0});
-  slide.addText("ข้อมูลอัปเดตจากระบบฐานข้อมูล SHERA Dashboard",{x:.5,y:2.2,w:10,h:.3,fontFace:"Arial",fontSize:13,color:"687B90",margin:0});
-
-  slide=ppt.addSlide();
-  slide.background={color:"FFFFFF"};
-  slide.addShape(ppt.ShapeType.rect,{x:0,y:0,w:13.333,h:.75,fill:{color:"15966F"}});
-  slide.addText("ตัวเลขสรุปภาพรวมโครงการ (KPIs)",{x:.5,y:.2,w:8,h:.35,fontFace:"Arial",fontSize:18,bold:true,color:"FFFFFF",margin:0});
-  
-  const budget=list.reduce((sum,project)=>sum+(Number(project.budget)||0),0);
-  const boq=list.reduce((sum,project)=>sum+boqTotal(project),0);
-  const kpis=[
-    ["โครงการทั้งหมด",String(list.length)+" โครงการ"],
-    ["งบประมาณรวม",money(budget)],
-    ["ยอด BOQ รวม",money(boq)],
-    ["กำลังดำเนินการ",String(list.filter(project=>Number(project.status)===5).length)+" โครงการ"]
-  ];
-  kpis.forEach((item,index)=>{
-    const x=.5+index*3.15;
-    slide.addShape(ppt.ShapeType.roundRect,{x,y:1.5,w:2.85,h:1.2,rectRadius:.1,line:{color:"DCE5ED"},fill:{color:"F6F9FB"}});
-    slide.addText(item[0],{x:x+.2,y:1.7,w:2.45,h:.25,fontFace:"Arial",fontSize:12,color:"687B90",margin:0});
-    slide.addText(item[1],{x:x+.2,y:2.1,w:2.45,h:.4,fontFace:"Arial",fontSize:20,bold:true,color:"172B45",margin:0});
-  });
-
-  slide=ppt.addSlide();
-  slide.background={color:"FFFFFF"};
-  slide.addShape(ppt.ShapeType.rect,{x:0,y:0,w:13.333,h:.75,fill:{color:"15966F"}});
-  slide.addText("สัดส่วนจำนวนโครงการตามสถานะ",{x:.5,y:.2,w:8,h:.35,fontFace:"Arial",fontSize:18,bold:true,color:"FFFFFF",margin:0});
-  
-  const counts=STATUSES.map((_,index)=>list.filter(project=>Number(project.status)===index).length);
-  const maxCount=Math.max(1,...counts);
-  STATUSES.forEach((status,index)=>{
-    const y=1.1+index*.38;
-    slide.addText(`${index+1}. ${status}`,{x:.5,y,w:6.0,h:.25,fontFace:"Arial",fontSize:10,color:"172B45",margin:0});
-    const color=STATUS_COLORS[index].replace("#","");
-    slide.addShape(ppt.ShapeType.rect,{x:6.6,y:y+.05,w:4.5*counts[index]/maxCount,h:.15,fill:{color}});
-    slide.addText(String(counts[index]),{x:11.3,y,w:.5,h:.25,fontFace:"Arial",fontSize:10,color:"172B45",margin:0});
-  });
-
-  slide=ppt.addSlide();
-  slide.background={color:"FFFFFF"};
-  slide.addShape(ppt.ShapeType.rect,{x:0,y:0,w:13.333,h:.75,fill:{color:"15966F"}});
-  slide.addText("ภาพรวมรายปี (แยกตาม 12 เดือน)",{x:.5,y:.2,w:8,h:.35,fontFace:"Arial",fontSize:18,bold:true,color:"FFFFFF",margin:0});
-  
-  const yearlyRows=[["เดือน", "จำนวนโครงการ", "งบประมาณรวม", "ยอด BOQ รวม"]];
-  MONTH_NAMES.forEach((mName, index) => {
-    const mNum = index + 1;
-    const mList = list.filter(p => Number((p.startDate || "").slice(5, 7)) === mNum);
-    const mBudget = mList.reduce((s, p) => s + (Number(p.budget) || 0), 0);
-    const mBoq = mList.reduce((s, p) => s + boqTotal(p), 0);
-    yearlyRows.push([mName, `${mList.length} โครงการ`, money(mBudget), money(mBoq)]);
-  });
-  slide.addTable(yearlyRows, {x:.5, y:1.1, w:12.3, colW:[2.5, 2.5, 3.6, 3.7], rowH:.34, fontFace:"Arial", fontSize:9, border:{pt:.5, color:"DCE5ED"}, color:"172B45", valign:"mid"});
-
-  for(let offset=0;offset<list.length;offset+=8){
-    const page=ppt.addSlide();
-    page.background={color:"FFFFFF"};
-    page.addShape(ppt.ShapeType.rect,{x:0,y:0,w:13.333,h:.75,fill:{color:"15966F"}});
-    page.addText("รายการโครงการทั้งหมดในระบบ",{x:.5,y:0.2,w:6,h:.35,fontFace:"Arial",fontSize:18,bold:true,color:"FFFFFF",margin:0});
-    const table=[["ชื่อโครงการ", "หมวดหมู่", "สถานะปัจจุบัน", "งบประมาณ", "ยอด BOQ", "ผู้รับผิดชอบ"]];
-    list.slice(offset,offset+8).forEach(project=>table.push([
-      project.name, project.category, `${Number(project.status)+1}. ${STATUSES[Number(project.status)]||""}`, money(project.budget), money(boqTotal(project)), project.owner || "-"
-    ]));
-    page.addTable(table,{x:.5,y:1.1,w:12.3,colW:[3.3, 2.5, 3.0, 1.3, 1.3, 1.1],rowH:.5,fontFace:"Arial",fontSize:9,border:{pt:.5,color:"DCE5ED"},color:"172B45",valign:"mid"});
+document.addEventListener("submit",async e=>{
+  if(e.target.id==="boqForm"){
+    e.preventDefault();
+    const p=projects.find(x=>x.id===selectedProjectId);
+    if(!p)return;
+    const fd=new FormData(e.target);
+    p.boq=p.boq||[];
+    p.boq.push({id:uid(),item:fd.get("item").trim(),qty:Number(fd.get("qty"))||0,unit:fd.get("unit").trim(),price:Number(fd.get("price"))||0});
+    await saveRecord(p.id,p);
+    await loadAllData();
+    showToast("เพิ่มรายการ BOQ แล้ว");
   }
+  if(e.target.id==="imgForm"){
+    e.preventDefault();
+    const p=projects.find(x=>x.id===selectedProjectId);
+    if(!p)return;
+    const fd=new FormData(e.target);
+    p.images=p.images||[];
+    p.images.push({id:uid(),name:fd.get("imgName").trim(),url:fd.get("imgUrl").trim()});
+    await saveRecord(p.id,p);
+    await loadAllData();
+    showToast("เพิ่มรูปภาพเรียบร้อยแล้ว");
+  }
+});
 
-  await ppt.writeFile({fileName:"SHERA-Project-Dashboard-Complete.pptx"});
-  showToast("ส่งออก Dashboard PPT ครบทุกหัวข้อแล้ว");
-}
-
-$("exportPpt").addEventListener("click",()=>exportPowerPoint().catch(error=>showToast("ส่งออก PPT ไม่สำเร็จ: "+error.message)));
-
-async function setSignedInUser(user){
-  if(!user)return;
-  currentUser=user;$("authGate").style.display="none";$("authUser").textContent=user.email||"เข้าสู่ระบบแล้ว";
-  fillFixedOptions();await reloadProjects();
-}
-function setSignedOut(){
-  currentUser=null;projects=[];selectedProjectId="";$("authUser").textContent="";
-  $("authGate").style.display="flex";fillFixedOptions();renderAll();
-}
-$("loginForm").addEventListener("submit",async event=>{
-  event.preventDefault();$("loginError").textContent="";
-  const button=$("loginButton");button.disabled=true;button.textContent="กำลังเข้าสู่ระบบ…";
+// Auth handlers
+$("loginForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  $("loginError").textContent="";
   try{
     const {data,error}=await supabaseClient.auth.signInWithPassword({email:$("loginEmail").value.trim(),password:$("loginPassword").value});
     if(error)throw error;
-    await setSignedInUser(data.user);
-  }catch(error){$("loginError").textContent=error.message||"เข้าสู่ระบบไม่สำเร็จ"}
-  finally{button.disabled=false;button.textContent="เข้าสู่ระบบ"}
+    currentUser=data.user;
+    $("authGate").style.display="none";
+    $("authUser").textContent=currentUser.email;
+    await loadAllData();
+  }catch(err){$("loginError").textContent=err.message||"เข้าสู่ระบบไม่สำเร็จ";}
 });
+
 $("signOutButton").addEventListener("click",async()=>{
-  const {error}=await supabaseClient.auth.signOut();
-  if(error)showToast("ออกจากระบบไม่สำเร็จ: "+error.message);
+  await supabaseClient.auth.signOut();
+  currentUser=null;
+  $("authGate").style.display="flex";
 });
-supabaseClient.auth.onAuthStateChange((event,session)=>{
-  if(event==="SIGNED_OUT")setTimeout(setSignedOut,0);
-});
+
 (async()=>{
-  try{
-    fillFixedOptions();
-    const {data,error}=await supabaseClient.auth.getSession();
-    if(error)throw error;
-    if(data.session?.user)await setSignedInUser(data.session.user);
-    else $("authGate").style.display="flex";
-  }catch(error){
+  const {data}=await supabaseClient.auth.getSession();
+  if(data.session?.user){
+    currentUser=data.session.user;
+    $("authGate").style.display="none";
+    $("authUser").textContent=currentUser.email;
+    await loadAllData();
+  }else{
     $("authGate").style.display="flex";
-    $("loginError").textContent="เชื่อมต่อ Supabase ไม่สำเร็จ: "+error.message;
   }
 })();
 </script>
