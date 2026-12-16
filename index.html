@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SHERA | Project & Kaizen Dashboard</title>
+<title>SHERA | Enterprise Facility & Project Dashboard</title>
 <style>
 :root{
   --bg:#15966f;--bg-dark:#087451;--panel:#fff;--ink:#172b45;--muted:#687b90;--line:#dce5ed;--header-text:#fff;
@@ -30,15 +30,27 @@ header{max-width:1500px;margin:auto;padding:15px 22px;color:var(--header-text);d
 .actions,.tabs,.flex{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .flex{justify-content:space-between}
 main{max-width:1500px;margin:auto;padding:13px 22px 30px}
-.tabs{margin:4px 0 12px}
-.tab{background:var(--panel);border-color:var(--line);color:var(--ink)}
-.tab.active{background:var(--bg-dark);border-color:var(--line);color:white;font-weight:bold}
+
+/* ปรับเมนูหลักให้เรียงแถวเดียวแนวนอน (Single-Row Navbar) พร้อมปุ่มซ่อน/แสดง */
+.nav-container{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:8px 0 16px;box-shadow:0 4px 12px rgba(0,0,0,0.05)}
+.nav-header-bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:10px;flex-wrap:wrap}
+.nav-ticker{display:flex;align-items:center;gap:15px;background:rgba(0,0,0,0.03);padding:4px 12px;border-radius:6px;border:1px solid var(--line);font-size:11px}
+.nav-body{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.nav-body.collapsed{display:none}
+.tab{background:var(--panel);border-color:var(--line);color:var(--ink);font-size:12px;padding:6px 12px;border-radius:7px;transition:all .2s;white-space:nowrap}
+.tab:hover{border-color:var(--blue)}
+.tab.active{background:linear-gradient(135deg,#2864e8,#1d4ed8);border-color:#1d4ed8;color:white;font-weight:bold;box-shadow:0 3px 8px rgba(40,100,232,0.35)}
+
+.system-status-bar{display:flex;align-items:center;justify-content:space-between;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 14px;margin-bottom:12px;font-size:12px;box-shadow:0 2px 6px rgba(0,0,0,0.03)}
+.status-badge{display:flex;align-items:center;gap:6px;font-weight:bold;color:var(--success)}
+.status-dot{width:8px;height:8px;background:var(--success);border-radius:50%;display:inline-block;box-shadow:0 0 6px var(--success)}
+
 .page{display:none}.page.active{display:block}
 h1{font-size:22px;margin:0 0 3px}h2{font-size:18px;margin:0 0 10px}h3{font-size:15px;margin:0 0 7px}
 .subtitle{opacity:.9;margin:0 0 13px;font-size:13px}
 .panel,.metric{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:14px;margin:10px 0}
 .filters{display:grid;grid-template-columns:1fr 1fr 1.5fr;gap:10px}
-.metrics{display:grid;grid-template-columns:repeat(4,minmax(140px,1fr));gap:9px}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:9px}
 .metric{position:relative;overflow:hidden;padding:13px 15px;margin:0}
 .metric:before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--accent,var(--green))}
 .metric small{color:var(--muted);font-size:12px}
@@ -57,6 +69,7 @@ td{font-size:12px}
 .badge{display:inline-block;border-radius:20px;padding:4px 8px;font-size:11px;white-space:normal}
 .badge-success{background:#d1fae5;color:#065f46;font-weight:bold}
 .badge-danger{background:#fee2e2;color:#991b1b;font-weight:bold}
+.badge-warning{background:#fef3c7;color:#92400e;font-weight:bold}
 .bar-row{display:grid;grid-template-columns:minmax(110px,200px) 1fr 30px;gap:8px;align-items:center;margin:11px 0;font-size:12px}
 .bar-bg{height:13px;background:var(--line);border-radius:20px;overflow:hidden}
 .bar{height:100%;background:var(--blue);border-radius:20px}
@@ -68,21 +81,18 @@ td{font-size:12px}
 .legend{display:grid;gap:6px;font-size:11px}
 .legend-item{display:flex;align-items:center;gap:6px}
 .dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none}
-.progress{height:7px;background:var(--line);border-radius:20px;overflow:hidden;min-width:80px}
-.progress span{height:100%;display:block;background:var(--blue)}
 .empty{text-align:center;color:var(--muted);padding:20px}
 .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
 .form-grid .wide{grid-column:1/-1}
 .section{border-top:1px solid var(--line);margin-top:15px;padding-top:14px}
 .summary{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:11px;line-height:1.9}
-.notice{background:rgba(245,158,11,0.1);color:var(--ink);border:1px solid var(--line);padding:9px 11px;border-radius:8px;font-size:12px}
 a{color:inherit;text-decoration:none}
-.dialog{width:min(500px,calc(100% - 20px));background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:0}
+.dialog{width:min(580px,calc(100% - 20px));background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:0}
 .dialog::backdrop{background:#000000bb}
 .dialog-head,.dialog-foot{padding:13px 17px;display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--line)}
 .dialog-foot{justify-content:flex-end;border-bottom:0;border-top:1px solid var(--line)}
-.dialog-body{padding:16px 17px;line-height:1.8}
-#toast{display:none;position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:10;background:#14253d;color:white;padding:10px 14px;border-radius:9px;max-width:90vw}
+.dialog-body{padding:16px 17px;line-height:1.8;max-height:75vh;overflow-y:auto}
+#toast{display:none;position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:100;background:#14253d;color:white;padding:10px 14px;border-radius:9px;max-width:90vw}
 #authGate{display:flex;position:fixed;inset:0;z-index:99999;background:var(--bg);align-items:center;justify-content:center;padding:20px}
 .auth-card{width:min(420px,100%);background:var(--panel);color:var(--ink);padding:24px;border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,0.2)}
 .thumb-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px;margin-top:10px}
@@ -96,6 +106,11 @@ a{color:inherit;text-decoration:none}
 #lightboxModal{width:min(800px,calc(100% - 30px));background:transparent;border:0;padding:0;overflow:hidden}
 .lightbox-content{position:relative;background:var(--panel);color:var(--ink);border-radius:12px;overflow:hidden;text-align:center;padding:15px}
 .lightbox-content img{max-width:100%;max-height:75vh;object-fit:contain;border-radius:8px}
+
+@media(max-width:768px){
+  .grid{grid-template-columns:1fr}
+  .filters{grid-template-columns:1fr}
+}
 </style>
 </head>
 <body data-theme="green">
@@ -114,7 +129,7 @@ a{color:inherit;text-decoration:none}
 </div>
 
 <header>
-  <div class="brand">SHERA<small>FACILITY IMPROVEMENT · PROJECT & KAIZEN DASHBOARD</small></div>
+  <div class="brand">SHERA<small>ENTERPRISE FACILITY & PROJECT DASHBOARD</small></div>
   <div class="actions head-actions">
     <div style="display:flex;align-items:center;gap:6px;background:rgba(0,0,0,0.15);padding:5px 12px;border-radius:8px">
       <span id="authUser" style="font-size:12px"></span>
@@ -132,18 +147,43 @@ a{color:inherit;text-decoration:none}
 </header>
 
 <main>
-  <nav class="tabs">
-    <button class="tab active" data-page="dashboard">Executive Dashboard</button>
-    <button class="tab" data-page="yearly">Annual Master Plan</button>
-    <button class="tab" data-page="projects">Project Register</button>
-    <button class="tab" data-page="boq">BOQ & Estimation</button>
-    <button class="tab" data-page="tor">TOR & Specifications</button>
-    <button class="tab" data-page="files">Document Repository</button>
-    <button class="tab" data-page="kaizen">💡 Kaizen Projects</button>
-    <button class="tab" data-page="opl">📌 OPL Management</button>
-    <button class="tab" data-page="prod-support">🏭 Production Support</button>
-    <button class="tab" data-page="master-dashboard" style="background:linear-gradient(135deg,#f59e0b,#d97706);color:white;font-weight:bold;border:0">🌟 Master Command Center</button>
-  </nav>
+  <div class="system-status-bar">
+    <div class="status-badge">
+      <span class="status-dot"></span>
+      <span>Enterprise System Online · Supabase Active</span>
+    </div>
+    <div id="liveClock" style="font-weight:bold;color:var(--ink)">กำลังโหลดเวลา...</div>
+  </div>
+
+  <!-- หมวดหมู่เมนูเรียงเป็นแถวเดียวแนวนอน พร้อม Ticker สรุปข้อมูล -->
+  <div class="nav-container">
+    <div class="nav-header-bar">
+      <span style="font-size:11px;font-weight:bold;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px">📁 เมนูระบบหลัก (Navigation Hub)</span>
+      
+      <div class="nav-ticker">
+        <span>🏗️ โครงการทั้งหมด: <b id="tickerProj" style="color:var(--blue)">0</b></span>
+        <span>💰 งบรวม: <b id="tickerBudget" style="color:var(--success)">฿0</b></span>
+        <span>💡 ผลประหยัด Kaizen: <b id="tickerSaving" style="color:var(--orange)">฿0</b></span>
+      </div>
+
+      <button id="toggleNavBtn" class="small" style="padding:2px 8px;font-size:11px">🔼 ซ่อนเมนู</button>
+    </div>
+
+    <!-- เมนูทั้งหมดเรียงเป็นแถวเดียวแนวนอน -->
+    <div class="nav-body" id="navBody">
+      <button class="tab active" data-page="dashboard">📊 Executive Dashboard</button>
+      <button class="tab" data-page="yearly">📅 Annual Master Plan</button>
+      <button class="tab" data-page="master-dashboard" style="background:linear-gradient(135deg,#f59e0b,#d97706);color:white;font-weight:bold;border:0">🌟 Master Command</button>
+      <button class="tab" data-page="projects">🏗️ Project Register</button>
+      <button class="tab" data-page="boq">💰 BOQ & Estimation</button>
+      <button class="tab" data-page="tor">📋 TOR & Specs</button>
+      <button class="tab" data-page="files">📁 Repository</button>
+      <button class="tab" data-page="kaizen">💡 Kaizen Projects</button>
+      <button class="tab" data-page="opl">📌 OPL Management</button>
+      <button class="tab" data-page="prod-support">🏭 Production Support</button>
+      <button class="tab" data-page="audit-trail">📋 Audit Trail</button>
+    </div>
+  </div>
 
   <!-- Executive Dashboard -->
   <section class="page active" id="dashboard">
@@ -326,6 +366,16 @@ a{color:inherit;text-decoration:none}
     </div>
   </section>
 
+  <!-- Audit Trail -->
+  <section class="page" id="audit-trail">
+    <div class="flex">
+      <div><h1>📋 Enterprise Audit Trail (ประวัติกิจกรรมและความปลอดภัย)</h1><p class="subtitle">บันทึกประวัติการกระทำในระบบ (ใคร เพิ่ม/แก้ไข/ลบ ข้อมูลอะไร เมื่อไหร่)</p></div>
+    </div>
+    <div class="panel" style="margin-top:14px">
+      <div class="table-wrap" id="auditTable"></div>
+    </div>
+  </section>
+
   <!-- Master Command Center -->
   <section class="page" id="master-dashboard">
     <div class="flex">
@@ -476,6 +526,31 @@ const esc=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;
 const money=value=>"฿"+Number(value||0).toLocaleString("th-TH",{maximumFractionDigits:2});
 const uid=()=>window.crypto?.randomUUID?window.crypto.randomUUID():String(Date.now())+Math.random().toString(16).slice(2);
 
+function updateLiveClock(){
+  const now = new Date();
+  const options = { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' };
+  if($("liveClock")) $("liveClock").textContent = now.toLocaleDateString('th-TH', options);
+}
+setInterval(updateLiveClock, 1000);
+updateLiveClock();
+
+// ฟังก์ชันพับเก็บเมนู (Collapse/Expand)
+document.addEventListener("DOMContentLoaded",()=>{
+  const toggleBtn = $("toggleNavBtn");
+  const navBody = $("navBody");
+  if(toggleBtn && navBody){
+    toggleBtn.addEventListener("click",()=>{
+      if(navBody.classList.contains("collapsed")){
+        navBody.classList.remove("collapsed");
+        toggleBtn.textContent = "🔼 ซ่อนเมนู";
+      }else{
+        navBody.classList.add("collapsed");
+        toggleBtn.textContent = "🔽 แสดงเมนู";
+      }
+    });
+  }
+});
+
 function fixImageUrl(url){
   if(!url) return "";
   if(url.includes("drive.google.com")){
@@ -489,6 +564,7 @@ let projects=[];
 let kaizens=[];
 let opls=[];
 let prodSupports=[];
+let auditLogs=[];
 let currentUser=null;
 let selectedProjectId="";
 let toastTimer=null;
@@ -507,21 +583,32 @@ async function loadAllData(){
   const {data,error}=await supabaseClient.from("shera_dashboard_projects").select("*").eq("owner_id",currentUser.id);
   if(error)throw error;
   
-  projects=[]; kaizens=[]; opls=[]; prodSupports=[];
+  projects=[]; kaizens=[]; opls=[]; prodSupports=[]; auditLogs=[];
   (data||[]).forEach(row=>{
     const d=row.data||{};
     if(row.id.startsWith("kaizen_")){ kaizens.push({id:row.id,...d}); }
     else if(row.id.startsWith("opl_")){ opls.push({id:row.id,...d}); }
     else if(row.id.startsWith("prodsupp_")){ prodSupports.push({id:row.id,...d}); }
+    else if(row.id.startsWith("audit_")){ auditLogs.push({id:row.id,...d}); }
     else { projects.push({id:row.id,...d}); }
   });
   projects.sort((a,b)=>String(b.updatedAt||"").localeCompare(String(a.updatedAt||"")));
   kaizens.sort((a,b)=>String(b.updatedAt||"").localeCompare(String(a.updatedAt||"")));
   opls.sort((a,b)=>String(b.updatedAt||"").localeCompare(String(a.updatedAt||"")));
   prodSupports.sort((a,b)=>String(b.updatedAt||"").localeCompare(String(a.updatedAt||"")));
+  auditLogs.sort((a,b)=>String(b.time||"").localeCompare(String(b.time||"")))*-1;
   
   if(!projects.some(p=>p.id===selectedProjectId)) selectedProjectId=projects[0]?.id||"";
+  updateQuickTicker();
   renderAll();
+}
+
+function updateQuickTicker(){
+  $("tickerProj").textContent = projects.length;
+  const totalBudget = projects.reduce((s,p)=>s+(Number(p.budget)||0),0);
+  $("tickerBudget").textContent = money(totalBudget);
+  const totalSaving = kaizens.reduce((s,k)=>s+(Number(k.saving)||0),0);
+  $("tickerSaving").textContent = money(totalSaving);
 }
 
 async function saveRecord(id, dataObj){
@@ -589,7 +676,6 @@ function statusBadge(project){
   return `<span class="badge" onclick="openStatusModal('${esc(project.id)}')" style="color:${STATUS_COLORS[index]};background:${STATUS_COLORS[index]}20;cursor:pointer">${index+1}. ${esc(STATUSES[index])}</span>`;
 }
 
-// ฟังก์ชันส่งออกไฟล์ CSV
 function csvQuote(value){
   let text=String(value??"");if(/^[=+\-@]/.test(text))text="'"+text;
   return '"'+text.replace(/"/g,'""')+'"';
@@ -601,7 +687,7 @@ function exportBoqCsv(projectList){
     project.name,project.category,STATUSES[Number(project.status)]||"",row.item,row.spec||"",Number(row.qty)||0,
     row.unit||"",Number(row.price)||0,(Number(row.qty)||0)*(Number(row.price)||0),Number(project.budget)||0
   ])));
-  if(rows.length===1)rows.push(["No BOQ Items","","","","","","","","",""]);
+  if(rows.length===1)rows.push(["No BOQ Items","","","","","","","","","",""]);
   const csv="\ufeff"+rows.map(row=>row.map(csvQuote).join(",")).join("\r\n");
   const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
   const link=document.createElement("a");link.href=url;link.download="SHERA-BOQ.csv";link.click();
@@ -609,7 +695,6 @@ function exportBoqCsv(projectList){
 }
 $("exportCsv").addEventListener("click",()=>exportBoqCsv(visibleProjects()));
 
-// ฟังก์ชันส่งออกไฟล์ PowerPoint (PPT)
 async function exportPowerPoint(){
   const Pptx=window.pptxgen||window.PptxGenJS||window.pptxgenjs;
   if(!Pptx){showToast("PPT library not loaded.");return}
@@ -783,9 +868,6 @@ function projectTable(list){
     <td>${budgetBadge(p.budget, boqTotal(p))}</td>
     <td>${esc(p.owner||"-")}</td>
     <td><div class="actions">
-      <button class="small" data-open-page="boq" data-project-id="${esc(p.id)}">BOQ</button>
-      <button class="small" data-open-page="tor" data-project-id="${esc(p.id)}">TOR</button>
-      <button class="small" data-open-page="files" data-project-id="${esc(p.id)}">ไฟล์</button>
       <button class="small" data-edit-project="${esc(p.id)}">แก้ไข</button>
       <button class="small danger" data-delete-project="${esc(p.id)}">ลบ</button>
     </div></td>
@@ -832,15 +914,17 @@ function renderKaizen(){
     }).join("")}</tbody></table>`;
   }
 
-  $("kaizenTable").innerHTML=kaizens.length?`<table><thead><tr><th>หัวข้อ Kaizen</th><th>ผู้รับผิดชอบ</th><th>สถานะ</th><th>ปัญหา / แนวทางแก้ไข</th><th>ผลประหยัด/ปี</th><th>เอกสาร/รูปภาพ</th><th>จัดการ</th></tr></thead><tbody>${kaizens.map(k=>`<tr>
+  $("kaizenTable").innerHTML=kaizens.length?`<table><thead><tr><th>หัวข้อ Kaizen</th><th>ผู้รับผิดชอบ</th><th>สถานะ</th><th>EHS Risk</th><th>ปัญหา / แนวทางแก้ไข</th><th>ผลประหยัด/ปี</th><th>จัดการ</th></tr></thead><tbody>${kaizens.map(k=>{
+    const ehs = k.ehs || {};
+    return `<tr>
     <td><b>${esc(k.title)}</b></td>
     <td>${esc(k.owner)}</td>
     <td><span class="badge" style="background:${k.status==='เสร็จสิ้น'?'#d1fae5':'#fef3c7'};color:${k.status==='เสร็จสิ้น'?'#065f46':'#92400e'}">${esc(k.status)}</span></td>
+    <td>${ehs.hotWork?'<span class="badge badge-danger">Hot Work</span>':'-'} ${ehs.height?'<span class="badge badge-warning">Height</span>':''}</td>
     <td><b>Before:</b> ${esc(k.before||"-")}<br><b>After:</b> ${esc(k.after||"-")}</td>
     <td><b>${money(k.saving)}</b></td>
-    <td>${k.url?`<a href="${esc(fixImageUrl(k.url))}" target="_blank" style="color:var(--blue);text-decoration:underline">🔗 เปิดดูเอกสาร</a>`:'<span class="muted">-</span>'}</td>
     <td><div class="actions"><button class="small" data-edit-kaizen="${k.id}">แก้ไข</button><button class="small danger" data-del-kaizen="${k.id}">ลบ</button></div></td>
-  </tr>`).join("")}</tbody></table>`:'<div class="empty">ยังไม่มีงาน Kaizen ในระบบ</div>';
+  </tr>`}).join("")}</tbody></table>`:'<div class="empty">ยังไม่มีงาน Kaizen ในระบบ</div>';
 }
 
 function renderOpl(){
@@ -984,9 +1068,8 @@ function renderMasterDashboard(){
 }
 
 window.handleFeedClick=function(type, id){
-  if(type==="โครงการหลัก"){
-    openStatusModal(id);
-  }else if(type==="Kaizen"){
+  if(type==="โครงการหลัก"){ openStatusModal(id); }
+  else if(type==="Kaizen"){
     const k=kaizens.find(x=>x.id===id);
     if(k){
       $("statusDetailContent").innerHTML=`
@@ -996,38 +1079,7 @@ window.handleFeedClick=function(type, id){
         <hr style="border:0;border-top:1px solid var(--line);margin:10px 0">
         <p><b>สภาพปัญหาเดิม (Before):</b><br>${esc(k.before||"-")}</p>
         <p><b>แนวทางแก้ไข (After):</b><br>${esc(k.after||"-")}</p>
-        <p><b>งบประมาณลงทุน:</b> ${money(k.cost)}</p>
-        <p><b>ผลประหยัดต่อปี:</b> <span style="color:#10b981;font-weight:bold">${money(k.saving)} / ปี</span></p>
-        ${k.url?`<p><b>เอกสาร/รูปภาพ:</b> <a href="${esc(fixImageUrl(k.url))}" target="_blank" style="color:var(--blue);text-decoration:underline">🔗 เปิดดูลิงก์</a></p>`:""}
-      `;
-      $("statusDetailDialog").showModal();
-    }
-  }else if(type==="Prod Support"){
-    const ps=prodSupports.find(x=>x.id===id);
-    if(ps){
-      $("statusDetailContent").innerHTML=`
-        <h3 style="margin-top:0;color:var(--bg)">🏭 ${esc(ps.title)}</h3>
-        <p><b>ผู้รับผิดชอบ:</b> ${esc(ps.owner||"-")}</p>
-        <p><b>สถานะ:</b> <span class="badge" style="background:${ps.status==='เสร็จสิ้น'?'#d1fae5':'#fef3c7'};color:${ps.status==='เสร็จสิ้น'?'#065f46':'#92400e'}">${esc(ps.status)}</span></p>
-        <hr style="border:0;border-top:1px solid var(--line);margin:10px 0">
-        <p><b>โจทย์ปัญหา (Before):</b><br>${esc(ps.before||"-")}</p>
-        <p><b>ผลงานออกแบบ/แก้ไข (After):</b><br>${esc(ps.after||"-")}</p>
-        <p><b>งบประมาณลงทุน:</b> ${money(ps.cost)}</p>
-        <p><b>ผลประหยัดต่อปี:</b> ${money(ps.saving)} / ปี</p>
-        ${ps.url?`<p><b>เอกสาร/Drawing:</b> <a href="${esc(fixImageUrl(ps.url))}" target="_blank" style="color:var(--blue);text-decoration:underline">🔗 เปิดดูเอกสาร</a></p>`:""}
-      `;
-      $("statusDetailDialog").showModal();
-    }
-  }else if(type==="OPL"){
-    const o=opls.find(x=>x.id===id);
-    if(o){
-      $("statusDetailContent").innerHTML=`
-        <h3 style="margin-top:0;color:var(--bg)">📌 ${esc(o.title)}</h3>
-        <p><b>หมวดหมู่:</b> <span class="badge" style="background:#e0f2fe;color:#0369a1">${esc(o.category)}</span></p>
-        <p><b>ผู้จัดทำ:</b> ${esc(o.author||"-")}</p>
-        <hr style="border:0;border-top:1px solid var(--line);margin:10px 0">
-        <p><b>สาระสำคัญ:</b><br>${esc(o.desc||"-")}</p>
-        ${o.url?`<p><b>เอกสาร/รูปภาพ OPL:</b> <a href="${esc(fixImageUrl(o.url))}" target="_blank" style="color:var(--blue);text-decoration:underline">🔗 เปิดดู OPL</a></p>`:""}
+        <p><b>งบประมาณลงทุน:</b> ${money(k.cost)} | <b>ผลประหยัดต่อปี:</b> <span style="color:#10b981;font-weight:bold">${money(k.saving)} / ปี</span></p>
       `;
       $("statusDetailDialog").showModal();
     }
@@ -1039,9 +1091,47 @@ function renderBoq(){
   if(!project){$("boqContent").innerHTML='<div class="empty">เพิ่มโครงการก่อนจึงจะจัดทำ BOQ ได้</div>';return}
   const rows=project.boq||[];
   const bTotal=boqTotal(project);
+  const poData = project.poData || {};
+  const tasks = project.tasks || [];
+
   $("boqContent").innerHTML=`<div class="section">
     <h3>${esc(project.name)}</h3>
-    ${rows.length?`<table><thead><tr><th>รายการ</th><th>จำนวน</th><th>หน่วย</th><th>ราคา/หน่วย</th><th>รวม</th><th>จัดการ</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.item)}</td><td>${r.qty}</td><td>${esc(r.unit)}</td><td>${money(r.price)}</td><td>${money(r.qty*r.price)}</td><td><button class="small danger" data-del-boq="${r.id}">ลบ</button></td></tr>`).join("")}</tbody></table>`:'<div class="empty">ยังไม่มีรายการ BOQ</div>'}
+    
+    <div style="background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:15px">
+      <h4 style="margin-top:0;color:var(--blue)">💰 บันทึกและควบคุมงบจ่ายจริง (PO & Invoice Tracking)</h4>
+      <form id="poForm" class="form-grid" style="margin-top:8px">
+        <div><label>เลขที่ใบสั่งซื้อ (PO Number)</label><input name="poNo" value="${esc(poData.poNo||"")}" placeholder="เช่น PO-2027-001"></div>
+        <div><label>เลขที่ใบแจ้งหนี้ (Invoice No.)</label><input name="invNo" value="${esc(poData.invNo||"")}" placeholder="เช่น INV-99882"></div>
+        <div><label>ยอดเงินจ่ายจริง (Actual Paid)</label><input name="actualPaid" type="number" step="0.01" value="${poData.actualPaid||0}"></div>
+        <div style="display:flex;align-items:flex-end"><button class="primary" type="submit" style="width:100%">บันทึกข้อมูล PO/Actual</button></div>
+      </form>
+      <div style="margin-top:10px;font-size:12px;line-height:1.7">
+        <span><b>งบประมาณตั้งต้น:</b> ${money(project.budget)}</span> | 
+        <span><b>ยอด BOQ ประเมิน:</b> ${money(bTotal)}</span> | 
+        <span><b>ยอดจ่ายจริง (Actual):</b> <b style="color:var(--blue)">${money(poData.actualPaid)}</b></span>
+      </div>
+    </div>
+
+    <div style="background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:15px">
+      <h4 style="margin-top:0;color:var(--accent)">📌 แผนงานย่อยและติดตามงาน (Milestones & Tasks)</h4>
+      ${tasks.length?`<table><thead><tr><th>งานย่อย (Task)</th><th>ผู้รับผิดชอบ</th><th>กำหนดเสร็จ (Deadline)</th><th>สถานะ</th><th>จัดการ</th></tr></thead><tbody>${tasks.map(t=>`<tr>
+        <td><b>${esc(t.name)}</b></td>
+        <td>${esc(t.owner)}</td>
+        <td>${esc(t.deadline||"-")}</td>
+        <td><span class="badge" style="background:${t.status==='เสร็จสิ้น'?'#d1fae5':'#fef3c7'};color:${t.status==='เสร็จสิ้น'?'#065f46':'#92400e'}">${esc(t.status)}</span></td>
+        <td><button class="small danger" data-del-task="${t.id}">ลบ</button></td>
+      </tr>`).join("")}</tbody></table>`:'<div class="empty">ยังไม่มีงานย่อยในโครงการนี้</div>'}
+      <form id="taskForm" class="form-grid" style="margin-top:8px">
+        <div><label>ชื่องานย่อย *</label><input name="taskName" required placeholder="เช่น ออกแบบ Drawing 3D"></div>
+        <div><label>ผู้รับผิดชอบ *</label><input name="taskOwner" required placeholder="ชื่อผู้รับผิดชอบ"></div>
+        <div><label>กำหนดเสร็จ (Deadline)</label><input name="taskDeadline" type="date"></div>
+        <div><label>สถานะ</label><select name="taskStatus"><option value="รอดำเนินการ">รอดำเนินการ</option><option value="กำลังทำ">กำลังทำ</option><option value="เสร็จสิ้น">เสร็จสิ้น</option></select></div>
+        <div class="wide"><button class="primary" type="submit">＋ เพิ่มงานย่อย (Task)</button></div>
+      </form>
+    </div>
+
+    <h4>📋 รายการประมาณราคาวัสดุ (BOQ Items)</h4>
+    ${rows.length?`<table><thead><tr><th>รายการวัสดุ</th><th>จำนวน</th><th>หน่วย</th><th>ราคา/หน่วย</th><th>รวม</th><th>จัดการ</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.item)}</td><td>${r.qty}</td><td>${esc(r.unit)}</td><td>${money(r.price)}</td><td>${money(r.qty*r.price)}</td><td><button class="small danger" data-del-boq="${r.id}">ลบ</button></td></tr>`).join("")}</tbody></table>`:'<div class="empty">ยังไม่มีรายการ BOQ</div>'}
     <form id="boqForm" class="form-grid" style="margin-top:12px">
       <div><label>รายการ *</label><input name="item" required placeholder="ชื่อวัสดุ/งาน"></div>
       <div><label>จำนวน *</label><input name="qty" type="number" step="0.001" required></div>
@@ -1049,7 +1139,6 @@ function renderBoq(){
       <div><label>ราคาต่อหน่วย *</label><input name="price" type="number" step="0.01" required></div>
       <div class="wide"><button class="primary" type="submit">＋ เพิ่มรายการ BOQ</button></div>
     </form>
-    <div class="summary" style="margin-top:12px"><b>งบประมาณ:</b> ${money(project.budget)} | <b>ยอด BOQ:</b> ${money(bTotal)}</div>
   </div>`;
 }
 
@@ -1101,6 +1190,7 @@ function renderAll(){
   renderOpl();
   renderProdSupport();
   renderMasterDashboard();
+  updateQuickTicker();
   $("projectsTable").innerHTML=projectTable(projects);
   renderBoq();
   renderTor();
@@ -1172,6 +1262,15 @@ function openProjectDialog(p=null){
   $("pStatus").value=String(p?.status??0);$("pBudget").value=p?.budget??0;
   $("pStartDate").value=p?.startDate||"";$("pEndDate").value=p?.endDate||"";
   $("pArea").value=p?.area||"";$("pOwner").value=p?.owner||"";$("pContractor").value=p?.contractor||"";$("pNotes").value=p?.notes||"";
+  
+  const ehs = p?.ehs || {};
+  $("ehsHotWork").checked = !!ehs.hotWork;
+  $("ehsHeight").checked = !!ehs.height;
+  $("ehsChemical").checked = !!ehs.chemical;
+  $("ehsConfined").checked = !!ehs.confined;
+  $("ehsPpe").checked = !!ehs.ppe;
+  $("ehsOther").checked = !!ehs.other;
+
   $("projectDialog").showModal();
 }
 
@@ -1179,8 +1278,26 @@ $("projectForm").addEventListener("submit",async e=>{
   e.preventDefault();
   const id=$("pId").value||uid();
   const old=projects.find(x=>x.id===id)||{};
-  const proj={...old,id,name:$("pName").value.trim(),category:$("pCategory").value.trim(),status:Number($("pStatus").value),budget:Number($("pBudget").value)||0,startDate:$("pStartDate").value,endDate:$("pEndDate").value,area:$("pArea").value.trim(),owner:$("pOwner").value.trim(),contractor:$("pContractor").value.trim(),notes:$("pNotes").value.trim(),boq:old.boq||[],images:old.images||[],documents:old.documents||[],tor:old.tor||"",updatedAt:new Date().toISOString()};
-  await saveRecord(id,proj);
+  const proj={
+    ...old, id,
+    name:$("pName").value.trim(), category:$("pCategory").value.trim(),
+    status:Number($("pStatus").value), budget:Number($("pBudget").value)||0,
+    startDate:$("pStartDate").value, endDate:$("pEndDate").value,
+    area:$("pArea").value.trim(), owner:$("pOwner").value.trim(),
+    contractor:$("pContractor").value.trim(), notes:$("pNotes").value.trim(),
+    ehs:{
+      hotWork: $("ehsHotWork").checked,
+      height: $("ehsHeight").checked,
+      chemical: $("ehsChemical").checked,
+      confined: $("ehsConfined").checked,
+      ppe: $("ehsPpe").checked,
+      other: $("ehsOther").checked
+    },
+    boq:old.boq||[], tasks:old.tasks||[], poData:old.poData||{},
+    images:old.images||[], documents:old.documents||[], tor:old.tor||"",
+    updatedAt:new Date().toISOString()
+  };
+  await saveRecord(id, proj, old.id ? "แก้ไขโครงการ" : "เพิ่มโครงการใหม่");
   $("projectDialog").close();
   await loadAllData();
   showToast("บันทึกโครงการสำเร็จ");
@@ -1190,17 +1307,22 @@ $("projectForm").addEventListener("submit",async e=>{
 $("addKaizenBtn").addEventListener("click",()=>{
   $("kaizenForm").reset();$("kId").value="";
   $("kaizenDialogTitle").textContent="เพิ่มงาน Kaizen";
+  $("kEhsHot").checked=false; $("kEhsHeight").checked=false; $("kEhsChemical").checked=false; $("kEhsConfined").checked=false;
   $("kaizenDialog").showModal();
 });
 $("kaizenForm").addEventListener("submit",async e=>{
   e.preventDefault();
   const id=$("kId").value||"kaizen_"+uid();
+  const old=kaizens.find(x=>x.id===id)||{};
   const kObj={
-    title:$("kTitle").value.trim(),owner:$("kOwner").value.trim(),status:$("kStatus").value,
-    before:$("kBefore").value.trim(),after:$("kAfter").value.trim(),
-    cost:Number($("kCost").value)||0,saving:Number($("kSaving").value)||0,url:$("kUrl").value.trim(),updatedAt:new Date().toISOString()
+    ...old, id,
+    title:$("kTitle").value.trim(), owner:$("kOwner").value.trim(), status:$("kStatus").value,
+    before:$("kBefore").value.trim(), after:$("kAfter").value.trim(),
+    cost:Number($("kCost").value)||0, saving:Number($("kSaving").value)||0, url:$("kUrl").value.trim(),
+    ehs:{ hotWork: $("kEhsHot").checked, height: $("kEhsHeight").checked, chemical: $("kEhsChemical").checked, confined: $("kEhsConfined").checked },
+    updatedAt:new Date().toISOString()
   };
-  await saveRecord(id,kObj);
+  await saveRecord(id, kObj, old.id ? "แก้ไขงาน Kaizen" : "เพิ่มงาน Kaizen");
   $("kaizenDialog").close();
   await loadAllData();
   showToast("บันทึก Kaizen สำเร็จ");
@@ -1215,11 +1337,13 @@ $("addOplBtn").addEventListener("click",()=>{
 $("oplForm").addEventListener("submit",async e=>{
   e.preventDefault();
   const id=$("oplId").value||"opl_"+uid();
+  const old=opls.find(x=>x.id===id)||{};
   const oObj={
-    title:$("oplTitle").value.trim(),category:$("oplCategory").value,author:$("oplAuthor").value.trim(),
-    url:$("oplUrl").value.trim(),desc:$("oplDesc").value.trim(),updatedAt:new Date().toISOString()
+    ...old, id,
+    title:$("oplTitle").value.trim(), category:$("oplCategory").value, author:$("oplAuthor").value.trim(),
+    url:$("oplUrl").value.trim(), desc:$("oplDesc").value.trim(), updatedAt:new Date().toISOString()
   };
-  await saveRecord(id,oObj);
+  await saveRecord(id, oObj, old.id ? "แก้ไข OPL" : "เพิ่ม OPL");
   $("oplDialog").close();
   await loadAllData();
   showToast("บันทึก OPL สำเร็จ");
@@ -1234,12 +1358,15 @@ $("addProdSupportBtn").addEventListener("click",()=>{
 $("prodSupportForm").addEventListener("submit",async e=>{
   e.preventDefault();
   const id=$("psId").value||"prodsupp_"+uid();
+  const old=prodSupports.find(x=>x.id===id)||{};
   const psObj={
-    title:$("psTitle").value.trim(),owner:$("psOwner").value.trim(),status:$("psStatus").value,
-    before:$("psBefore").value.trim(),after:$("psAfter").value.trim(),
-    cost:Number($("psCost").value)||0,saving:Number($("psSaving").value)||0,url:$("psUrl").value.trim(),updatedAt:new Date().toISOString()
+    ...old, id,
+    title:$("psTitle").value.trim(), owner:$("psOwner").value.trim(), status:$("psStatus").value,
+    before:$("psBefore").value.trim(), after:$("psAfter").value.trim(),
+    cost:Number($("psCost").value)||0, saving:Number($("psSaving").value)||0, url:$("psUrl").value.trim(),
+    updatedAt:new Date().toISOString()
   };
-  await saveRecord(id,psObj);
+  await saveRecord(id, psObj, old.id ? "แก้ไข Production Support" : "เพิ่ม Production Support");
   $("prodSupportDialog").close();
   await loadAllData();
   showToast("บันทึกข้อมูลสำเร็จ");
@@ -1258,21 +1385,30 @@ document.addEventListener("click",async e=>{
   const delImg=e.target.closest("[data-del-img]");
   const delDoc=e.target.closest("[data-del-doc]");
   const delBoq=e.target.closest("[data-del-boq]");
+  const delTask=e.target.closest("[data-del-task]");
 
   if(openPage){selectedProjectId=openPage.dataset.projectId;goToPage(openPage.dataset.openPage);return;}
   if(editProj){const p=projects.find(x=>x.id===editProj.dataset.editProject);if(p)openProjectDialog(p);return;}
-  if(delProj&&confirm("ต้องการลบโครงการนี้?")){await removeRecord(delProj.dataset.deleteProject);await loadAllData();showToast("ลบโครงการแล้ว");return;}
+  if(delProj&&confirm("ต้องการลบโครงการนี้?")){
+    const p=projects.find(x=>x.id===delProj.dataset.deleteProject);
+    await removeRecord(delProj.dataset.deleteProject, p?.name||"โครงการ");
+    await loadAllData();showToast("ลบโครงการแล้ว");return;
+  }
   
   if(editK){
     const k=kaizens.find(x=>x.id===editK.dataset.editKaizen);
     if(k){
       $("kId").value=k.id;$("kTitle").value=k.title||"";$("kOwner").value=k.owner||"";$("kStatus").value=k.status||"วางแผน";
       $("kBefore").value=k.before||"";$("kAfter").value=k.after||"";$("kCost").value=k.cost||0;$("kSaving").value=k.saving||0;$("kUrl").value=k.url||"";
+      $("kEhsHot").checked=!!k.ehs?.hotWork; $("kEhsHeight").checked=!!k.ehs?.height; $("kEhsChemical").checked=!!k.ehs?.chemical; $("kEhsConfined").checked=!!k.ehs?.confined;
       $("kaizenDialogTitle").textContent="แก้ไขงาน Kaizen";$("kaizenDialog").showModal();
     }
     return;
   }
-  if(delK&&confirm("ลบงาน Kaizen นี้?")){await removeRecord(delK.dataset.delKaizen);await loadAllData();showToast("ลบ Kaizen แล้ว");return;}
+  if(delK&&confirm("ลบงาน Kaizen นี้?")){
+    const k=kaizens.find(x=>x.id===delK.dataset.delKaizen);
+    await removeRecord(delK.dataset.delKaizen, k?.title||"Kaizen");await loadAllData();showToast("ลบ Kaizen แล้ว");return;
+  }
 
   if(editO){
     const o=opls.find(x=>x.id===editO.dataset.editOpl);
@@ -1283,7 +1419,10 @@ document.addEventListener("click",async e=>{
     }
     return;
   }
-  if(delO&&confirm("ลบใบ OPL นี้?")){await removeRecord(delO.dataset.delOpl);await loadAllData();showToast("ลบ OPL แล้ว");return;}
+  if(delO&&confirm("ลบใบ OPL นี้?")){
+    const o=opls.find(x=>x.id===delO.dataset.delOpl);
+    await removeRecord(delO.dataset.delOpl, o?.title||"OPL");await loadAllData();showToast("ลบ OPL แล้ว");return;
+  }
 
   if(editPS){
     const ps=prodSupports.find(x=>x.id===editPS.dataset.editProdsupp);
@@ -1294,23 +1433,30 @@ document.addEventListener("click",async e=>{
     }
     return;
   }
-  if(delPS&&confirm("ลบงานนี้?")){await removeRecord(delPS.dataset.delProdsupp);await loadAllData();showToast("ลบข้อมูลแล้ว");return;}
+  if(delPS&&confirm("ลบงานนี้?")){
+    const ps=prodSupports.find(x=>x.id===delPS.dataset.delProdsupp);
+    await removeRecord(delPS.dataset.delProdsupp, ps?.title||"Production Support");await loadAllData();showToast("ลบข้อมูลแล้ว");return;
+  }
 
   if(delImg){
     const p=projects.find(x=>x.id===selectedProjectId);
-    if(p&&confirm("ลบรูปภาพนี้?")){p.images=(p.images||[]).filter(i=>i.id!==delImg.dataset.delImg);await saveRecord(p.id,p);await loadAllData();showToast("ลบรูปภาพแล้ว");}
+    if(p&&confirm("ลบรูปภาพนี้?")){p.images=(p.images||[]).filter(i=>i.id!==delImg.dataset.delImg);await saveRecord(p.id,p,"ลบรูปภาพโครงการ");await loadAllData();showToast("ลบรูปภาพแล้ว");}
   }
   if(delDoc){
     const p=projects.find(x=>x.id===selectedProjectId);
-    if(p&&confirm("ลบไฟล์เอกสารนี้?")){p.documents=(p.documents||[]).filter(d=>d.id!==delDoc.dataset.delDoc);await saveRecord(p.id,p);await loadAllData();showToast("ลบเอกสารแล้ว");}
+    if(p&&confirm("ลบไฟล์เอกสารนี้?")){p.documents=(p.documents||[]).filter(d=>d.id!==delDoc.dataset.delDoc);await saveRecord(p.id,p,"ลบเอกสารโครงการ");await loadAllData();showToast("ลบเอกสารแล้ว");}
   }
   if(delBoq){
     const p=projects.find(x=>x.id===selectedProjectId);
-    if(p&&confirm("ลบรายการ BOQ นี้?")){p.boq=(p.boq||[]).filter(b=>b.id!==delBoq.dataset.delBoq);await saveRecord(p.id,p);await loadAllData();showToast("ลบรายการ BOQ แล้ว");}
+    if(p&&confirm("ลบรายการ BOQ นี้?")){p.boq=(p.boq||[]).filter(b=>b.id!==delBoq.dataset.delBoq);await saveRecord(p.id,p,"ลบรายการ BOQ");await loadAllData();showToast("ลบรายการ BOQ แล้ว");}
+  }
+  if(delTask){
+    const p=projects.find(x=>x.id===selectedProjectId);
+    if(p&&confirm("ลบงานย่อยนี้?")){p.tasks=(p.tasks||[]).filter(t=>t.id!==delTask.dataset.delTask);await saveRecord(p.id,p,"ลบงานย่อย (Task)");await loadAllData();showToast("ลบงานย่อยแล้ว");}
   }
   if(e.target.id==="saveTor"){
     const p=projects.find(x=>x.id===selectedProjectId);
-    if(p){p.tor=$("torText").value;await saveRecord(p.id,p);showToast("บันทึก TOR สำเร็จ");}
+    if(p){p.tor=$("torText").value;await saveRecord(p.id,p,"บันทึก TOR");showToast("บันทึก TOR สำเร็จ");}
   }
 });
 
@@ -1322,9 +1468,40 @@ document.addEventListener("submit",async e=>{
     const fd=new FormData(e.target);
     p.boq=p.boq||[];
     p.boq.push({id:uid(),item:fd.get("item").trim(),qty:Number(fd.get("qty"))||0,unit:fd.get("unit").trim(),price:Number(fd.get("price"))||0});
-    await saveRecord(p.id,p);
+    await saveRecord(p.id,p,"เพิ่มรายการ BOQ");
     await loadAllData();
     showToast("เพิ่มรายการ BOQ แล้ว");
+  }
+  if(e.target.id==="poForm"){
+    e.preventDefault();
+    const p=projects.find(x=>x.id===selectedProjectId);
+    if(!p)return;
+    const fd=new FormData(e.target);
+    p.poData={
+      poNo: fd.get("poNo").trim(),
+      invNo: fd.get("invNo").trim(),
+      actualPaid: Number(fd.get("actualPaid"))||0
+    };
+    await saveRecord(p.id,p,"อัปเดตข้อมูล PO & Actual Cost");
+    await loadAllData();
+    showToast("บันทึกข้อมูล PO และยอดจ่ายจริงสำเร็จ");
+  }
+  if(e.target.id==="taskForm"){
+    e.preventDefault();
+    const p=projects.find(x=>x.id===selectedProjectId);
+    if(!p)return;
+    const fd=new FormData(e.target);
+    p.tasks=p.tasks||[];
+    p.tasks.push({
+      id: uid(),
+      name: fd.get("taskName").trim(),
+      owner: fd.get("taskOwner").trim(),
+      deadline: fd.get("taskDeadline"),
+      status: fd.get("taskStatus")
+    });
+    await saveRecord(p.id,p,"เพิ่มงานย่อย (Task)");
+    await loadAllData();
+    showToast("เพิ่มงานย่อยเรียบร้อยแล้ว");
   }
   if(e.target.id==="imgForm"){
     e.preventDefault();
@@ -1333,7 +1510,7 @@ document.addEventListener("submit",async e=>{
     const fd=new FormData(e.target);
     p.images=p.images||[];
     p.images.push({id:uid(),name:fd.get("imgName").trim(),url:fd.get("imgUrl").trim()});
-    await saveRecord(p.id,p);
+    await saveRecord(p.id,p,"เพิ่มรูปภาพโครงการ");
     await loadAllData();
     showToast("เพิ่มรูปภาพเรียบร้อยแล้ว");
   }
@@ -1344,13 +1521,12 @@ document.addEventListener("submit",async e=>{
     const fd=new FormData(e.target);
     p.documents=p.documents||[];
     p.documents.push({id:uid(),name:fd.get("docName").trim(),url:fd.get("docUrl").trim()});
-    await saveRecord(p.id,p);
+    await saveRecord(p.id,p,"เพิ่มเอกสารโครงการ");
     await loadAllData();
     showToast("เพิ่มไฟล์เอกสารเรียบร้อยแล้ว");
   }
 });
 
-// Auth handlers
 $("loginForm").addEventListener("submit",async e=>{
   e.preventDefault();
   $("loginError").textContent="";
