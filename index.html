@@ -31,9 +31,9 @@ header{max-width:1500px;margin:auto;padding:15px 22px;color:var(--header-text);d
 .flex{justify-content:space-between}
 main{max-width:1500px;margin:auto;padding:13px 22px 30px}
 
-/* ปรับเมนูหลักให้เรียงแถวเดียวแนวนอน (Single-Row Navbar) พร้อมปุ่มซ่อน/แสดง */
+/* จัดระเบียบหมวดหมู่เมนูแบบพับเก็บได้ */
 .nav-container{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:8px 0 16px;box-shadow:0 4px 12px rgba(0,0,0,0.05)}
-.nav-header-bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:10px;flex-wrap:wrap}
+.nav-header-bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:10px;flex-wrap:wrap}
 .nav-ticker{display:flex;align-items:center;gap:15px;background:rgba(0,0,0,0.03);padding:4px 12px;border-radius:6px;border:1px solid var(--line);font-size:11px}
 .nav-body{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .nav-body.collapsed{display:none}
@@ -429,6 +429,19 @@ a{color:inherit;text-decoration:none}
         <div><label for="pArea">พื้นที่/อาคาร</label><input id="pArea"></div>
         <div><label for="pOwner">ผู้รับผิดชอบ</label><input id="pOwner"></div>
         <div><label for="pContractor">ผู้รับเหมา</label><input id="pContractor"></div>
+        
+        <div class="wide" style="background:rgba(245,158,11,0.08);padding:10px;border-radius:8px;border:1px solid var(--line)">
+          <label style="color:#d97706;margin-bottom:6px">🛡️ EHS Safety Risk Assessment (Safety Permit Checklist)</label>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:12px">
+            <label style="font-weight:normal"><input type="checkbox" id="ehsHotWork"> Hot Work Permit (งานเชื่อม/ประกายไฟ)</label>
+            <label style="font-weight:normal"><input type="checkbox" id="ehsHeight"> Working at Height (งานที่สูง > 2m)</label>
+            <label style="font-weight:normal"><input type="checkbox" id="ehsChemical"> Hazardous Chemicals (สารเคมีอันตราย)</label>
+            <label style="font-weight:normal"><input type="checkbox" id="ehsConfined"> Confined Space (งานที่อับอากาศ)</label>
+            <label style="font-weight:normal"><input type="checkbox" id="ehsPpe"> PPE Compliance Verified (อุปกรณ์คุ้มครองครบ)</label>
+            <label style="font-weight:normal"><input type="checkbox" id="ehsOther"> Other Special Hazards (ความเสี่ยงอื่นๆ)</label>
+          </div>
+        </div>
+
         <div class="wide"><label for="pNotes">รายละเอียด/หมายเหตุ</label><textarea id="pNotes"></textarea></div>
       </div>
     </div>
@@ -449,6 +462,17 @@ a{color:inherit;text-decoration:none}
         <div class="wide"><label>แนวทางแก้ไข / หลังปรับปรุง (After)</label><textarea id="kAfter" placeholder="อธิบายวิธีการแก้ปัญหา"></textarea></div>
         <div><label>งบประมาณลงทุน (บาท)</label><input id="kCost" type="number" min="0" value="0"></div>
         <div><label>ผลประหยัดต่อปี (บาท/ปี)</label><input id="kSaving" type="number" min="0" value="0"></div>
+        
+        <div class="wide" style="background:rgba(245,158,11,0.08);padding:10px;border-radius:8px;border:1px solid var(--line)">
+          <label style="color:#d97706;margin-bottom:6px">🛡️ EHS Safety Risk Assessment (Kaizen)</label>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:12px">
+            <label style="font-weight:normal"><input type="checkbox" id="kEhsHot"> Hot Work Permit</label>
+            <label style="font-weight:normal"><input type="checkbox" id="kEhsHeight"> Working at Height</label>
+            <label style="font-weight:normal"><input type="checkbox" id="kEhsChemical"> Hazardous Chemicals</label>
+            <label style="font-weight:normal"><input type="checkbox" id="kEhsConfined"> Confined Space</label>
+          </div>
+        </div>
+
         <div class="wide"><label>ลิงก์รูปภาพ / เอกสารประกอบ (URL / Google Drive)</label><input id="kUrl" placeholder="วางลิงก์รูปภาพหรือเอกสาร Kaizen"></div>
       </div>
     </div>
@@ -611,17 +635,28 @@ function updateQuickTicker(){
   $("tickerSaving").textContent = money(totalSaving);
 }
 
-async function saveRecord(id, dataObj){
+async function saveRecord(id, dataObj, actionName="บันทึกข้อมูล"){
   if(!currentUser)throw new Error("กรุณาเข้าสู่ระบบก่อน");
   const payload={id:String(id),owner_id:currentUser.id,data:dataObj,updated_at:new Date().toISOString()};
   const {error}=await supabaseClient.from("shera_dashboard_projects").upsert(payload,{onConflict:"id"});
   if(error)throw error;
+  await logAuditTrail(actionName, dataObj.name || dataObj.title || id);
 }
 
-async function removeRecord(id){
+async function removeRecord(id, targetName="ข้อมูล"){
   if(!currentUser)throw new Error("กรุณาเข้าสู่ระบบก่อน");
   const {error}=await supabaseClient.from("shera_dashboard_projects").delete().eq("id",id).eq("owner_id",currentUser.id);
   if(error)throw error;
+  await logAuditTrail("ลบข้อมูล", targetName);
+}
+
+async function logAuditTrail(action, target){
+  if(!currentUser) return;
+  const auditId = "audit_" + uid();
+  const auditObj = { user: currentUser.email, action: action, target: target, time: new Date().toISOString() };
+  await supabaseClient.from("shera_dashboard_projects").upsert({
+    id: auditId, owner_id: currentUser.id, data: auditObj, updated_at: new Date().toISOString()
+  }, {onConflict: "id"});
 }
 
 function showToast(message){
@@ -630,14 +665,17 @@ function showToast(message){
   clearTimeout(toastTimer);
   toastTimer=setTimeout(()=>$("toast").style.display="none",3500);
 }
+
 function boqTotal(project){
   return (project.boq||[]).reduce((sum,row)=>sum+(Number(row.qty)||0)*(Number(row.price)||0),0);
 }
+
 function budgetBadge(budget, boq){
   const diff = Number(budget||0) - Number(boq||0);
   if(diff >= 0) return `<span class="badge badge-success">🟢 ประหยัด ฿${diff.toLocaleString("th-TH",{maximumFractionDigits:2})}</span>`;
   return `<span class="badge badge-danger">🔴 เกินงบ ฿${Math.abs(diff).toLocaleString("th-TH",{maximumFractionDigits:2})}</span>`;
 }
+
 function visibleProjects(){
   const category=$("filterCategory").value;
   const status=$("filterStatus").value;
@@ -652,20 +690,53 @@ function visibleProjects(){
 window.openStatusModal=function(projectId){
   const project=projects.find(p=>p.id===projectId);
   if(!project)return;
-  const sIdx=Math.max(0,Math.min(7,Number(project.status)||0));
+  const currentIdx=Math.max(0,Math.min(7,Number(project.status)||0));
   const bTotal=boqTotal(project);
+  const poData = project.poData || {};
+  const ehs = project.ehs || {};
+
+  const stepsHtml = STATUSES.map((st, idx)=>{
+    let bg = "var(--line)", color = "var(--muted)", fw = "normal";
+    if(idx < currentIdx){ bg = "#d1fae5"; color = "#065f46"; fw = "bold"; }
+    else if(idx === currentIdx){ bg = "#3b82f6"; color = "#ffffff"; fw = "bold"; }
+    return `<div style="display:flex;align-items:center;gap:8px;margin:5px 0;padding:6px 10px;background:${bg};color:${color};border-radius:6px;font-weight:${fw};font-size:12px">
+      <span style="width:20px;height:20px;border-radius:50%;background:${idx<=currentIdx?'rgba(0,0,0,0.15)':'transparent'};display:flex;align-items:center;justify-content:center">${idx+1}</span>
+      <span>${esc(st)}</span> ${idx===currentIdx?'<span style="margin-left:auto;font-size:10px;background:white;color:var(--blue);padding:2px 6px;border-radius:4px">▶ กำลังดำเนินการ</span>':''}
+    </div>`;
+  }).join("");
+
   $("statusDetailContent").innerHTML=`
     <h3 style="margin-top:0;color:var(--bg)">${esc(project.name)}</h3>
-    <p><b>หมวดหมู่:</b> ${esc(project.category||"-")}</p>
-    <p><b>พื้นที่/อาคาร:</b> ${esc(project.area||"-")}</p>
+    <p><b>หมวดหมู่:</b> ${esc(project.category||"-")} | <b>พื้นที่/อาคาร:</b> ${esc(project.area||"-")}</p>
+    <p><b>วันที่เริ่มต้น:</b> ${esc(project.startDate||"-")} | <b>วันที่สิ้นสุด:</b> ${esc(project.endDate||"-")}</p>
+    
+    <div style="margin:12px 0">
+      <b>📌 ลำดับขั้นตอนการดำเนินงาน (Project Progress):</b>
+      <div style="margin-top:6px;border:1px solid var(--line);border-radius:8px;padding:8px;max-height:180px;overflow-y:auto">
+        ${stepsHtml}
+      </div>
+    </div>
+
     <hr style="border:0;border-top:1px solid var(--line);margin:10px 0">
-    <p><b>สถานะปัจจุบัน:</b> <span class="badge" style="color:${STATUS_COLORS[sIdx]};background:${STATUS_COLORS[sIdx]}20">${sIdx+1}. ${STATUSES[sIdx]}</span></p>
-    <p><b>วันที่เริ่มต้น:</b> ${esc(project.startDate||"-")}</p>
-    <p><b>วันที่สิ้นสุด:</b> ${esc(project.endDate||"-")}</p>
-    <p><b>งบประมาณ:</b> ${money(project.budget)}</p>
-    <p><b>ยอด BOQ รวม:</b> ${money(bTotal)} &nbsp; ${budgetBadge(project.budget, bTotal)}</p>
-    <p><b>ผู้รับผิดชอบ:</b> ${esc(project.owner||"-")}</p>
-    <p><b>ผู้รับเหมา:</b> ${esc(project.contractor||"-")}</p>
+    <p><b>งบประมาณตั้งต้น:</b> ${money(project.budget)} | <b>ยอด BOQ ประเมิน:</b> ${money(bTotal)} &nbsp; ${budgetBadge(project.budget, bTotal)}</p>
+    
+    <div style="background:rgba(0,0,0,0.03);padding:10px;border-radius:8px;margin:10px 0">
+      <b>💰 ควบคุมงบจ่ายจริง (PO & Invoice Tracking):</b>
+      <p style="margin:4px 0">เลขที่ PO: <code>${esc(poData.poNo||"-")}</code> | เลขที่ Invoice: <code>${esc(poData.invNo||"-")}</code></p>
+      <p style="margin:4px 0">ยอดจ่ายจริง: <b>${money(poData.actualPaid)}</b></p>
+    </div>
+
+    <div style="background:rgba(245,158,11,0.08);padding:10px;border-radius:8px;margin:10px 0">
+      <b>🛡️ EHS Safety Assessment:</b>
+      <p style="margin:4px 0">
+        Hot Work Permit: ${ehs.hotWork?'<span class="badge badge-danger">Required</span>':'-'} | 
+        Working at Height: ${ehs.height?'<span class="badge badge-warning">Required</span>':'-'} | 
+        Chemicals: ${ehs.chemical?'<span class="badge badge-warning">Required</span>':'-'} | 
+        Confined Space: ${ehs.confined?'<span class="badge badge-danger">Required</span>':'-'}
+      </p>
+    </div>
+
+    <p><b>ผู้รับผิดชอบ:</b> ${esc(project.owner||"-")} | <b>ผู้รับเหมา:</b> ${esc(project.contractor||"-")}</p>
     ${project.notes?`<p><b>หมายเหตุ:</b> ${esc(project.notes)}</p>`:""}
   `;
   $("statusDetailDialog").showModal();
@@ -695,56 +766,204 @@ function exportBoqCsv(projectList){
 }
 $("exportCsv").addEventListener("click",()=>exportBoqCsv(visibleProjects()));
 
+// 🚀 ฟังก์ชัน Export PowerPoint รองรับ CORS Fallback ป้องกันการติดปัญหาโหลดภาพไม่ได้
 async function exportPowerPoint(){
-  const Pptx=window.pptxgen||window.PptxGenJS||window.pptxgenjs;
-  if(!Pptx){showToast("PPT library not loaded.");return}
-  const list=visibleProjects();
-  const ppt=new Pptx();
-  ppt.layout="LAYOUT_WIDE";
-  ppt.author="SHERA";
-  ppt.title="SHERA Project Dashboard & Executive Report";
+  try{
+    const Pptx=window.pptxgen||window.PptxGenJS||window.pptxgenjs;
+    if(!Pptx){showToast("PPT library not loaded.");return}
 
-  let slide1=ppt.addSlide();
-  slide1.background={color:"15966F"};
-  slide1.addText("SHERA",{x:1,y:2.0,w:11,h:1,fontFace:"Arial",fontSize:44,bold:true,italic:true,color:"FFFFFF"});
-  slide1.addText("PROJECT DASHBOARD & EXECUTIVE REPORT",{x:1,y:3.0,w:11,h:.6,fontFace:"Arial",fontSize:22,color:"EAFFF5"});
-  slide1.addText("Executive Summary & Project Overview",{x:1,y:3.8,w:11,h:.4,fontFace:"Arial",fontSize:14,color:"FFFFFF"});
+    const activePage = document.querySelector('.page.active')?.id || 'dashboard';
+    const list = visibleProjects();
 
-  let slide2=ppt.addSlide();
-  slide2.background={color:"FFFFFF"};
-  slide2.addShape(ppt.ShapeType.rect,{x:0,y:0,w:13.333,h:.8,fill:{color:"15966F"}});
-  slide2.addText("1. Executive KPIs",{x:.6,y:.2,w:10,h:.4,fontFace:"Arial",fontSize:20,bold:true,color:"FFFFFF"});
+    const generateDeck = async (withImages) => {
+      const ppt=new Pptx();
+      ppt.layout="LAYOUT_WIDE";
+      ppt.author="SHERA";
 
-  const budget=list.reduce((sum,project)=>sum+(Number(project.budget)||0),0);
-  const boq=list.reduce((sum,project)=>sum+boqTotal(project),0);
-  const kpis=[
-    ["Total Projects",String(list.length)+" Proj"],
-    ["Total Budget",money(budget)],
-    ["Total BOQ",money(boq)],
-    ["In Progress",String(list.filter(project=>Number(project.status)===5).length)+" Active"]
-  ];
-  kpis.forEach((item,index)=>{
-    const x=.8+index*2.95;
-    slide2.addShape(ppt.ShapeType.roundRect,{x,y:2.0,w:2.7,h:2.2,rectRadius:.15,line:{color:"DCE5ED"},fill:{color:"F6F9FB"}});
-    slide2.addText(item[0],{x:x+.2,y:2.3,w:2.3,h:.4,fontFace:"Arial",fontSize:14,color:"687B90",align:"center"});
-    slide2.addText(item[1],{x:x+.2,y:3.0,w:2.3,h:.8,fontFace:"Arial",fontSize:20,bold:true,color:"172B45",align:"center"});
-  });
+      if(activePage === 'dashboard'){
+        ppt.title = "SHERA - Executive Dashboard Report";
+        let s1 = ppt.addSlide();
+        s1.background = {color:"15966F"};
+        s1.addText("SHERA EXECUTIVE DASHBOARD", {x:1, y:2.0, w:11, h:1, fontFace:"Arial", fontSize:36, bold:true, color:"FFFFFF"});
+        s1.addText("Real-time Project Status & Financial Overview", {x:1, y:3.0, w:11, h:.6, fontFace:"Arial", fontSize:20, color:"EAFFF5"});
 
-  let slide3=ppt.addSlide();
-  slide3.background={color:"FFFFFF"};
-  slide3.addShape(ppt.ShapeType.rect,{x:0,y:0,w:13.333,h:.8,fill:{color:"15966F"}});
-  slide3.addText("2. Project List Register",{x:.6,y:.2,w:10,h:.4,fontFace:"Arial",fontSize:20,bold:true,color:"FFFFFF"});
+        let s2 = ppt.addSlide();
+        s2.background = {color:"FFFFFF"};
+        s2.addShape(ppt.ShapeType.rect,{x:0,y:0,w:13.333,h:.8,fill:{color:"15966F"}});
+        s2.addText("Executive Summary KPIs",{x:.6,y:.2,w:10,h:.4,fontFace:"Arial",fontSize:20,bold:true,color:"FFFFFF"});
+        const budget=list.reduce((sum,p)=>sum+(Number(p.budget)||0),0);
+        const boq=list.reduce((sum,p)=>sum+boqTotal(p),0);
+        const kpis=[["Total Projects",String(list.length)+" Proj"],["Total Budget",money(budget)],["Total BOQ",money(boq)],["In Progress",String(list.filter(p=>Number(p.status)===5).length)+" Active"]];
+        kpis.forEach((item,index)=>{
+          const x=.8+index*2.95;
+          s2.addShape(ppt.ShapeType.roundRect,{x,y:2.0,w:2.7,h:2.2,rectRadius:.15,line:{color:"DCE5ED"},fill:{color:"F6F9FB"}});
+          s2.addText(item[0],{x:x+.2,y:2.3,w:2.3,h:.4,fontFace:"Arial",fontSize:14,color:"687B90",align:"center"});
+          s2.addText(item[1],{x:x+.2,y:3.0,w:2.3,h:.8,fontFace:"Arial",fontSize:18,bold:true,color:"172B45",align:"center"});
+        });
 
-  const projTable=[["Project Name", "Category", "Status", "Budget", "Total BOQ", "Owner"]];
-  list.forEach(project=>projTable.push([
-    project.name, project.category, `${Number(project.status)+1}. ${STATUSES[Number(project.status)]||""}`, money(project.budget), money(boqTotal(project)), project.owner || "-"
-  ]));
-  slide3.addTable(projTable,{x:.8,y:1.4,w:11.7,colW:[3.2, 2.5, 3.0, 1.3, 1.3, 1.4],rowH:.4,fontFace:"Arial",fontSize:10,border:{pt:.5,color:"DCE5ED"},color:"172B45",valign:"mid"});
+        let s3 = ppt.addSlide();
+        s3.background = {color:"FFFFFF"};
+        s3.addShape(ppt.ShapeType.rect,{x:0,y:0,w:13.333,h:.8,fill:{color:"15966F"}});
+        s3.addText("Recent Projects Overview",{x:.6,y:.2,w:10,h:.4,fontFace:"Arial",fontSize:20,bold:true,color:"FFFFFF"});
+        const tableData = [["Project Name", "Category", "Status", "Budget", "BOQ Total", "Owner"]];
+        list.slice(0,10).forEach(p=>tableData.push([p.name, p.category||"-", `${Number(p.status)+1}. ${STATUSES[Number(p.status)]||""}`, money(p.budget), money(boqTotal(p)), p.owner||"-"]));
+        s3.addTable(tableData, {x:.8, y:1.4, w:11.7, colW:[3.2, 2.5, 3.0, 1.3, 1.3, 1.4], rowH:.4, fontFace:"Arial", fontSize:10, border:{pt:.5,color:"DCE5ED"}, color:"172B45", valign:"mid"});
 
-  await ppt.writeFile({fileName:"SHERA-Project-Dashboard.pptx"});
-  showToast("Exported PowerPoint successfully");
+      } else if(activePage === 'yearly'){
+        ppt.title = "SHERA - Annual Master Plan Report";
+        let s1 = ppt.addSlide();
+        s1.background = {color:"15966F"};
+        s1.addText("ANNUAL MASTER PLAN", {x:1, y:2.0, w:11, h:1, fontFace:"Arial", fontSize:36, bold:true, color:"FFFFFF"});
+        s1.addText("Yearly Budget & Project Schedule Analysis", {x:1, y:3.0, w:11, h:.6, fontFace:"Arial", fontSize:20, color:"EAFFF5"});
+
+        let s2 = ppt.addSlide();
+        s2.background = {color:"FFFFFF"};
+        s2.addShape(ppt.ShapeType.rect,{x:0,y:0,w:13.333,h:.8,fill:{color:"15966F"}});
+        s2.addText("Monthly & Quarterly Schedule Breakdown",{x:.6,y:.2,w:10,h:.4,fontFace:"Arial",fontSize:20,bold:true,color:"FFFFFF"});
+        
+        const selYear=$("filterYear").value||String(new Date().getFullYear());
+        const yearProjects=projects.filter(p=>(p.startDate||p.updatedAt||"").slice(0,4)===selYear);
+        const monthlyTable = [["Month", "Projects Count", "Total Budget", "Total BOQ"]];
+        MONTH_NAMES.forEach((mName, idx)=>{
+          const mNum = idx+1;
+          const mList = yearProjects.filter(p=>Number((p.startDate||p.updatedAt||"").slice(5,7))===mNum);
+          const b = mList.reduce((sum,p)=>sum+(Number(p.budget)||0),0);
+          const q = mList.reduce((sum,p)=>sum+boqTotal(p),0);
+          monthlyTable.push([mName, `${mList.length} Proj`, money(b), money(q)]);
+        });
+        s2.addTable(monthlyTable, {x:.8, y:1.2, w:11.7, colW:[3.0, 2.5, 3.1, 3.1], rowH:.35, fontFace:"Arial", fontSize:9, border:{pt:.5,color:"DCE5ED"}, color:"172B45", valign:"mid"});
+
+      } else if(activePage === 'projects'){
+        ppt.title = "SHERA - Project Register & Tasks Report";
+        let s1 = ppt.addSlide();
+        s1.background = {color:"15966F"};
+        s1.addText("PROJECT REGISTER & TASKS", {x:1, y:2.0, w:11, h:1, fontFace:"Arial", fontSize:36, bold:true, color:"FFFFFF"});
+        s1.addText("Complete Project Database & Milestones", {x:1, y:3.0, w:11, h:.6, fontFace:"Arial", fontSize:20, color:"EAFFF5"});
+
+        let s2 = ppt.addSlide();
+        s2.background = {color:"FFFFFF"};
+        s2.addShape(ppt.ShapeType.rect,{x:0,y:0,w:13.333,h:.8,fill:{color:"15966F"}});
+        s2.addText("All Projects Detailed Register",{x:.6,y:.2,w:10,h:.4,fontFace:"Arial",fontSize:20,bold:true,color:"FFFFFF"});
+        
+        const tableData = [["Project Name", "Category", "Area", "Status", "Budget", "Owner", "Contractor"]];
+        projects.forEach(p=>tableData.push([p.name, p.category||"-", p.area||"-", `${Number(p.status)+1}. ${STATUSES[Number(p.status)]||""}`, money(p.budget), p.owner||"-", p.contractor||"-"]));
+        s2.addTable(tableData, {x:.8, y:1.2, w:11.7, colW:[2.5, 2.2, 1.5, 2.2, 1.2, 1.1, 1.0], rowH:.35, fontFace:"Arial", fontSize:9, border:{pt:.5,color:"DCE5ED"}, color:"172B45", valign:"mid"});
+
+      } else if(activePage === 'boq'){
+        ppt.title = "SHERA - BOQ, PO & Cost Control Report";
+        let s1 = ppt.addSlide();
+        s1.background = {color:"15966F"};
+        s1.addText("BOQ & PO COST CONTROL REPORT", {x:1, y:2.0, w:11, h:1, fontFace:"Arial", fontSize:36, bold:true, color:"FFFFFF"});
+        s1.addText("Detailed Bill of Quantities, PO & Actual Cost Tracking", {x:1, y:3.0, w:11, h:.6, fontFace:"Arial", fontSize:20, color:"EAFFF5"});
+
+        const project = projects.find(p=>p.id===selectedProjectId) || projects[0];
+        if(project){
+          let s2 = ppt.addSlide();
+          s2.background = {color:"FFFFFF"};
+          s2.addShape(ppt.ShapeType.rect,{x:0,y:0,w:13.333,h:.8,fill:{color:"15966F"}});
+          s2.addText(`BOQ Details: ${project.name}`,{x:.6,y:.2,w:11,h:.4,fontFace:"Arial",fontSize:20,bold:true,color:"FFFFFF"});
+          
+          s2.addText(`Category: ${project.category||"-"} | Area: ${project.area||"-"} | Budget: ${money(project.budget)} | Actual Paid: ${money(project.poData?.actualPaid)}`, {x:.8, y:1.1, w:11.7, h:.4, fontFace:"Arial", fontSize:12, bold:true, color:"172B45"});
+
+          const boqRows = [["Item Description", "Qty", "Unit", "Unit Price (THB)", "Total (THB)"]];
+          (project.boq || []).forEach(r=>boqRows.push([r.item, r.qty, r.unit, money(r.price), money(r.qty * r.price)]));
+          if(boqRows.length === 1) boqRows.push(["No BOQ items recorded", "-", "-", "-", "-"]);
+          s2.addTable(boqRows, {x:.8, y:1.7, w:11.7, colW:[4.5, 1.2, 1.5, 2.2, 2.3], rowH:.35, fontFace:"Arial", fontSize:10, border:{pt:.5,color:"DCE5ED"}, color:"172B45", valign:"mid"});
+        }
+
+      } else if(activePage === 'files'){
+        ppt.title = "SHERA - Document & Image Repository Report";
+        let s1 = ppt.addSlide();
+        s1.background = {color:"15966F"};
+        s1.addText("DOCUMENT & IMAGE REPOSITORY", {x:1, y:2.0, w:11, h:1, fontFace:"Arial", fontSize:36, bold:true, color:"FFFFFF"});
+        s1.addText("Site Photos & Project Files Documentation", {x:1, y:3.0, w:11, h:.6, fontFace:"Arial", fontSize:20, color:"EAFFF5"});
+
+        const project = projects.find(p=>p.id===selectedProjectId) || projects[0];
+        if(project){
+          let s2 = ppt.addSlide();
+          s2.background = {color:"FFFFFF"};
+          s2.addShape(ppt.ShapeType.rect,{x:0,y:0,w:13.333,h:.8,fill:{color:"15966F"}});
+          s2.addText(`Project Repository: ${project.name}`,{x:.6,y:.2,w:11,h:.4,fontFace:"Arial",fontSize:20,bold:true,color:"FFFFFF"});
+          
+          s2.addText(`Category: ${project.category||"-"} | Area: ${project.area||"-"} | Owner: ${project.owner||"-"}`, {x:.8, y:1.1, w:11.7, h:.4, fontFace:"Arial", fontSize:12, bold:true, color:"172B45"});
+
+          const docs = project.documents || [];
+          const docRows = [["Document Name", "Link / URL"]];
+          docs.forEach(d=>docRows.push([d.name, d.url]));
+          if(docRows.length === 1) docRows.push(["No documents attached", "-"]);
+          s2.addTable(docRows, {x:.8, y:1.6, w:11.7, colW:[4.5, 7.2], rowH:.35, fontFace:"Arial", fontSize:10, border:{pt:.5,color:"DCE5ED"}, color:"172B45", valign:"mid"});
+
+          const imgs = project.images || [];
+          if(imgs.length > 0 && withImages){
+            let s3 = ppt.addSlide();
+            s3.background = {color:"FFFFFF"};
+            s3.addShape(ppt.ShapeType.rect,{x:0,y:0,w:13.333,h:.8,fill:{color:"15966F"}});
+            s3.addText(`Site Photos: ${project.name}`,{x:.6,y:.2,w:11,h:.4,fontFace:"Arial",fontSize:20,bold:true,color:"FFFFFF"});
+
+            imgs.forEach((img, idx)=>{
+              const col = idx % 2;
+              const row = Math.floor(idx / 2);
+              if(row > 1) return;
+              const x = col === 0 ? 1.5 : 7.0;
+              const y = 1.2 + (row * 2.8);
+              
+              s3.addShape(ppt.ShapeType.roundRect, {x: x-.2, y: y-.2, w: 4.8, h: 2.6, rectRadius:.1, line:{color:"DCE5ED"}, fill:{color:"F6F9FB"}});
+              try {
+                s3.addImage({ path: fixImageUrl(img.url), x: x, y: y, w: 4.4, h: 1.8 });
+              } catch(e) {
+                console.warn("CORS Image load skipped:", e);
+              }
+              s3.addText(img.name, {x: x, y: y + 1.9, w: 4.4, h: .4, fontFace:"Arial", fontSize:11, bold:true, color:"172B45", align:"center"});
+            });
+          }
+        }
+
+      } else if(activePage === 'kaizen'){
+        ppt.title = "SHERA - Kaizen & EHS Report";
+        let s1 = ppt.addSlide();
+        s1.background = {color:"15966F"};
+        s1.addText("KAIZEN PROJECTS & EHS REPORT", {x:1, y:2.0, w:11, h:1, fontFace:"Arial", fontSize:36, bold:true, color:"FFFFFF"});
+        s1.addText("Process Improvements & Annual Cost Savings", {x:1, y:3.0, w:11, h:.6, fontFace:"Arial", fontSize:20, color:"EAFFF5"});
+
+        let s2 = ppt.addSlide();
+        s2.background = {color:"FFFFFF"};
+        s2.addShape(ppt.ShapeType.rect,{x:0,y:0,w:13.333,h:.8,fill:{color:"15966F"}});
+        s2.addText("Kaizen Project List & Savings",{x:.6,y:.2,w:10,h:.4,fontFace:"Arial",fontSize:20,bold:true,color:"FFFFFF"});
+
+        const kTable = [["Kaizen Title", "Owner", "Status", "Before / After", "Annual Saving"]];
+        kaizens.forEach(k=>kTable.push([k.title, k.owner||"-", k.status||"-", `Before: ${k.before||"-"}\nAfter: ${k.after||"-"}`, money(k.saving)]));
+        if(kTable.length === 1) kTable.push(["No Kaizen recorded", "-", "-", "-", "-"]);
+        s2.addTable(kTable, {x:.8, y:1.2, w:11.7, colW:[3.0, 1.8, 1.5, 3.9, 1.5], rowH:.4, fontFace:"Arial", fontSize:9, border:{pt:.5,color:"DCE5ED"}, color:"172B45", valign:"mid"});
+
+      } else {
+        ppt.title = `SHERA - ${activePage.toUpperCase()} Report`;
+        let s1 = ppt.addSlide();
+        s1.background = {color:"15966F"};
+        s1.addText(`SHERA ENTERPRISE REPORT`, {x:1, y:2.0, w:11, h:1, fontFace:"Arial", fontSize:36, bold:true, color:"FFFFFF"});
+        s1.addText(`Active Module: ${activePage.toUpperCase()}`, {x:1, y:3.0, w:11, h:.6, fontFace:"Arial", fontSize:20, color:"EAFFF5"});
+      }
+
+      return ppt;
+    };
+
+    // Try generating with images first; if CORS blocks, fallback to text-only report automatically
+    try {
+      const pptObj = await generateDeck(true);
+      await pptObj.writeFile({fileName:`SHERA-${activePage.toUpperCase()}-Report.pptx`});
+      showToast(`Exported ${activePage} PowerPoint successfully`);
+    } catch(imgErr) {
+      console.warn("CORS image fetch blocked, exporting without images...", imgErr);
+      const pptObjFallback = await generateDeck(false);
+      await pptObjFallback.writeFile({fileName:`SHERA-${activePage.toUpperCase()}-Report.pptx`});
+      showToast(`Exported ${activePage} report successfully (Images omitted due to browser CORS)`);
+    }
+
+  } catch(err) {
+    console.error("Export PPT Error:", err);
+    showToast("Export PPT failed: " + err.message);
+  }
 }
-$("exportPpt").addEventListener("click",()=>exportPowerPoint().catch(error=>showToast("Export PPT failed: "+error.message)));
+$("exportPpt").addEventListener("click",()=>exportPowerPoint());
 
 function renderDashboard(){
   const list=visibleProjects();
@@ -809,9 +1028,7 @@ function renderYearly(){
       const mList=yearProjects.filter(p=>Number((p.startDate||p.updatedAt||"").slice(5,7))===mNum);
       const mBudget=mList.reduce((sum,p)=>sum+(Number(p.budget)||0),0);
       const mBoq=mList.reduce((sum,p)=>sum+boqTotal(p),0);
-      const details=mList.map(p=>{
-        return `<div>• <b>${esc(p.name)}</b> (งบ: ${money(p.budget)} | BOQ: ${money(boqTotal(p))})</div>`;
-      }).join("")||'<span class="muted">-</span>';
+      const details=mList.map(p=>`<div>• <b>${esc(p.name)}</b> (งบ: ${money(p.budget)} | BOQ: ${money(boqTotal(p))})</div>`).join("")||'<span class="muted">-</span>';
       return `<tr><td><b>${mName}</b></td><td><b>${mList.length}</b> โครงการ</td><td>${money(mBudget)}</td><td>${money(mBoq)}</td><td>${details}</td></tr>`;
     }).join("");
     $("yearlyTable").innerHTML=`<table><thead><tr><th>เดือน</th><th>จำนวนโครงการ</th><th>งบรวม</th><th>ยอด BOQ รวม</th><th>รายการโครงการ</th></tr></thead><tbody>${rowsHtml}</tbody></table>`;
@@ -1092,7 +1309,7 @@ function renderBoq(){
   const rows=project.boq||[];
   const bTotal=boqTotal(project);
   const poData = project.poData || {};
-  const tasks = project.tasks || [];
+  const tasks = project.tasks || {};
 
   $("boqContent").innerHTML=`<div class="section">
     <h3>${esc(project.name)}</h3>
@@ -1256,22 +1473,39 @@ $("closeProject").addEventListener("click",()=>$("projectDialog").close());
 $("cancelProject").addEventListener("click",()=>$("projectDialog").close());
 
 function openProjectDialog(p=null){
-  $("projectForm").reset();$("pId").value=p?.id||"";
-  $("projectDialogTitle").textContent=p?"แก้ไขโครงการ":"เพิ่มโครงการ";
-  $("pName").value=p?.name||"";$("pCategory").value=p?.category||"";
-  $("pStatus").value=String(p?.status??0);$("pBudget").value=p?.budget??0;
-  $("pStartDate").value=p?.startDate||"";$("pEndDate").value=p?.endDate||"";
-  $("pArea").value=p?.area||"";$("pOwner").value=p?.owner||"";$("pContractor").value=p?.contractor||"";$("pNotes").value=p?.notes||"";
-  
-  const ehs = p?.ehs || {};
-  $("ehsHotWork").checked = !!ehs.hotWork;
-  $("ehsHeight").checked = !!ehs.height;
-  $("ehsChemical").checked = !!ehs.chemical;
-  $("ehsConfined").checked = !!ehs.confined;
-  $("ehsPpe").checked = !!ehs.ppe;
-  $("ehsOther").checked = !!ehs.other;
+  try {
+    $("projectForm").reset();
+    $("pId").value=p?.id||"";
+    $("projectDialogTitle").textContent=p?"แก้ไขโครงการ":"เพิ่มโครงการ";
+    $("pName").value=p?.name||"";
+    $("pCategory").value=p?.category||"";
+    $("pStatus").value=String(p?.status??0);
+    $("pBudget").value=p?.budget??0;
+    $("pStartDate").value=p?.startDate||"";
+    $("pEndDate").value=p?.endDate||"";
+    $("pArea").value=p?.area||"";
+    $("pOwner").value=p?.owner||"";
+    $("pContractor").value=p?.contractor||"";
+    $("pNotes").value=p?.notes||"";
+    
+    const ehs = p?.ehs || {};
+    $("ehsHotWork").checked = !!ehs.hotWork;
+    $("ehsHeight").checked = !!ehs.height;
+    $("ehsChemical").checked = !!ehs.chemical;
+    $("ehsConfined").checked = !!ehs.confined;
+    $("ehsPpe").checked = !!ehs.ppe;
+    $("ehsOther").checked = !!ehs.other;
 
-  $("projectDialog").showModal();
+    const dlg = $("projectDialog");
+    if(typeof dlg.showModal === "function") {
+      dlg.showModal();
+    } else {
+      dlg.setAttribute("open", "true");
+    }
+  } catch(err) {
+    console.error("Open Dialog Error:", err);
+    alert("ไม่สามารถเปิดหน้าต่างเพิ่มโครงการได้ กรุณาลองรีเฟรชหน้าจอ");
+  }
 }
 
 $("projectForm").addEventListener("submit",async e=>{
