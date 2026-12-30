@@ -132,6 +132,21 @@ body.still .water svg{animation-play-state:paused}
 .glass-tools input[type=color]{width:38px;height:30px;padding:2px}
 .glass-tools input[type=range]{width:80px;padding:0}
 </style>
+<style id="pro-style">
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;700&display=swap');
+body,button,input,select,textarea{font-family:'IBM Plex Sans Thai','Segoe UI',Tahoma,sans-serif}
+body{line-height:1.55;font-variant-numeric:tabular-nums}
+.panel,.metric{border-radius:10px}
+button,input,select,textarea{border-radius:6px}
+button{transition:filter .15s}button:hover{filter:brightness(1.08)}
+:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+.table-wrap{background:var(--panel);border-radius:8px;max-height:65vh;overflow:auto}
+.table-wrap th{position:sticky;top:0;background:var(--panel);z-index:1;font-size:12px;white-space:nowrap}
+.table-wrap td{vertical-align:top}
+#actionBar{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:0 0 14px}
+#actionBar div{background:var(--panel);border-radius:8px;border-left:6px solid;padding:10px 14px}
+#actionBar b{display:block;font-size:28px;line-height:1.2}
+</style>
 </head>
 <body data-theme="green">
 
@@ -237,7 +252,8 @@ body.still .water svg{animation-play-state:paused}
     <div class="panel"><h3>งบประมาณเทียบยอด BOQ</h3><div id="budgetChart"></div></div>
     <div class="panel">
       <div class="flex"><h3>รายการโครงการล่าสุด</h3><button id="showAllProjects">ดูโครงการทั้งหมด</button></div>
-      <div class="table-wrap" id="dashboardTable"></div>
+      <div id="actionBar" aria-live="polite"></div>
+<div class="table-wrap" id="dashboardTable"></div>
     </div>
   </section>
 
@@ -1023,6 +1039,7 @@ function renderDashboard(){
     </div>`;
   }).join(""):'<div class="empty">ยังไม่มีข้อมูลโครงการ</div>';
 
+renderActionBar(list);
   $("dashboardTable").innerHTML=projectTable([...list].sort((a,b)=>health(a).rank-health(b).rank).slice(0,8));
 }
 
@@ -1118,6 +1135,12 @@ function health(p){
   if(!end||!has||!p.owner)return{rank:2,cls:"",text:"⚪ ข้อมูลไม่ครบ"};
   if((end-now)/864e5<=14&&pr<90)return yellow("ใกล้กำหนด");
   return{rank:3,cls:"badge-success",text:"🟢 ตามแผน"};
+}
+
+function renderActionBar(list){
+  const n=[0,0,0,0,0]; list.forEach(p=>n[health(p).rank]++);
+  $("actionBar").innerHTML=[["ต้องแก้ด่วน",n[0],"#dc2626"],["เฝ้าระวัง",n[1],"#d97706"],["ข้อมูลไม่ครบ",n[2],"#64748b"],["ตามแผน / เสร็จ",n[3]+n[4],"#16a34a"]]
+    .map(([t,v,c])=>`<div style="border-color:${c}">${t}<b>${v}</b></div>`).join("");
 }
 
 function projectTable(list){
