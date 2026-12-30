@@ -454,7 +454,8 @@ body.still .water svg{animation-play-state:paused}
         <div><label for="pBudget">งบประมาณ (บาท)</label><input id="pBudget" type="number" min="0" step="0.01" value="0"></div>
         <div><label for="pStartDate">วันที่เริ่มต้น</label><input id="pStartDate" type="date"></div>
         <div><label for="pEndDate">วันที่สิ้นสุด</label><input id="pEndDate" type="date"></div>
-        <div><label for="pArea">พื้นที่/อาคาร</label><input id="pArea"></div>
+        <div><label for="pProgress">ความก้าวหน้า (%)</label><input id="pProgress" type="number" min="0" max="100" step="1"></div>
+<div><label for="pArea">พื้นที่/อาคาร</label><input id="pArea"></div>
         <div><label for="pOwner">ผู้รับผิดชอบ</label><input id="pOwner"></div>
         <div><label for="pContractor">ผู้รับเหมา</label><input id="pContractor"></div>
         
@@ -1022,7 +1023,7 @@ function renderDashboard(){
     </div>`;
   }).join(""):'<div class="empty">ยังไม่มีข้อมูลโครงการ</div>';
 
-  $("dashboardTable").innerHTML=projectTable(list.slice(0,8));
+  $("dashboardTable").innerHTML=projectTable([...list].sort((a,b)=>health(a).rank-health(b).rank).slice(0,8));
 }
 
 function renderYearly(){
@@ -1103,15 +1104,32 @@ function renderYearly(){
   }
 }
 
+function health(p){
+  const has=p.progress!==null&&p.progress!==undefined, pr=Number(p.progress)||0;
+  if(Number(p.status)===7||pr>=100)return{rank:4,cls:"badge-success",text:"🟢 เสร็จแล้ว"};
+  const now=new Date(); now.setHours(0,0,0,0);
+  const day=s=>s?new Date(s+"T00:00:00"):null, start=day(p.startDate), end=day(p.endDate);
+  const red=t=>({rank:0,cls:"badge-danger",text:"🔴 "+t}), yellow=t=>({rank:1,cls:"badge-warning",text:"🟡 "+t});
+  if(end&&end<now)return red(`เลยกำหนด ${Math.round((now-end)/864e5)} วัน`);
+  if(Number(p.budget)>0&&boqTotal(p)>Number(p.budget))return red("BOQ เกินงบ");
+  const lag=has&&start&&end&&end>start?Math.min(100,Math.max(0,(now-start)/(end-start)*100))-pr:0;
+  if(lag>20)return red(`ช้ากว่าแผน ${Math.round(lag)}%`);
+  if(lag>5)return yellow(`ช้ากว่าแผน ${Math.round(lag)}%`);
+  if(!end||!has||!p.owner)return{rank:2,cls:"",text:"⚪ ข้อมูลไม่ครบ"};
+  if((end-now)/864e5<=14&&pr<90)return yellow("ใกล้กำหนด");
+  return{rank:3,cls:"badge-success",text:"🟢 ตามแผน"};
+}
+
 function projectTable(list){
   if(!list.length)return '<div class="empty">ยังไม่มีข้อมูลโครงการ</div>';
-  return `<table><thead><tr><th>โครงการ/พื้นที่</th><th>หมวดหมู่</th><th>สถานะ</th><th>งบประมาณ / BOQ</th><th>สถานะงบ</th><th>ผู้รับผิดชอบ</th><th>จัดการ</th></tr></thead><tbody>${list.map(p=>`<tr>
+  return `<table><thead><tr><th>โครงการ/พื้นที่</th><th>หมวดหมู่</th><th>สถานะ</th><th>งบประมาณ / BOQ</th><th>สถานะงบ</th><th>ผู้รับผิดชอบ</th><th>กำหนดเสร็จ / ความก้าวหน้า</th><th>จัดการ</th></tr></thead><tbody>${[...list].sort((a,b)=>health(a).rank-health(b).rank).map(p=>`<tr>
     <td><b>${esc(p.name)}</b><br><span class="muted">${esc(p.area||"-")}</span></td>
     <td>${esc(p.category||"-")}</td>
     <td>${statusBadge(p)}</td>
     <td>งบ: ${money(p.budget)}<br>BOQ: ${money(boqTotal(p))}</td>
     <td>${budgetBadge(p.budget, boqTotal(p))}</td>
     <td>${esc(p.owner||"-")}</td>
+    <td><span class="badge ${health(p).cls}">${health(p).text}</span><br>${p.endDate?new Date(p.endDate+"T00:00:00").toLocaleDateString("th-TH"):"ยังไม่กำหนด"} · ${p.progress==null?"-":esc(p.progress)+"%"}</td>
     <td><div class="actions">
       <button class="small" data-edit-project="${esc(p.id)}">แก้ไข</button>
       <button class="small danger" data-delete-project="${esc(p.id)}">ลบ</button>
@@ -1511,7 +1529,8 @@ function openProjectDialog(p=null){
     $("pBudget").value=p?.budget??0;
     $("pStartDate").value=p?.startDate||"";
     $("pEndDate").value=p?.endDate||"";
-    $("pArea").value=p?.area||"";
+    $("pProgress").value=p?.progress??"";
+$("pArea").value=p?.area||"";
     $("pOwner").value=p?.owner||"";
     $("pContractor").value=p?.contractor||"";
     $("pNotes").value=p?.notes||"";
@@ -1545,7 +1564,8 @@ $("projectForm").addEventListener("submit",async e=>{
     name:$("pName").value.trim(), category:$("pCategory").value.trim(),
     status:Number($("pStatus").value), budget:Number($("pBudget").value)||0,
     startDate:$("pStartDate").value, endDate:$("pEndDate").value,
-    area:$("pArea").value.trim(), owner:$("pOwner").value.trim(),
+    progress:$("pProgress").value===""?null:Number($("pProgress").value),
+area:$("pArea").value.trim(), owner:$("pOwner").value.trim(),
     contractor:$("pContractor").value.trim(), notes:$("pNotes").value.trim(),
     ehs:{
       hotWork: $("ehsHotWork").checked,
