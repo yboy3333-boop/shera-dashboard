@@ -176,6 +176,10 @@ body.clip .panel::after,body.clip .metric::after,body.clip #actionBar div::after
 #hero .bar-bg{background:#94a3b855;margin:8px 0}
 #hero .row{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);cursor:pointer;font-size:13px}
 </style>
+<style>#navBody{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;align-items:start}
+.nav-group{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);border-radius:10px;padding:8px}
+.nav-group small{font-weight:700;color:var(--muted)}
+#navBody .tab{width:100%;text-align:left}</style>
 </head>
 <body data-theme="green">
 
@@ -244,18 +248,11 @@ body.clip .panel::after,body.clip .metric::after,body.clip #actionBar div::after
 
     <!-- เมนูทั้งหมดเรียงเป็นแถวเดียวแนวนอน -->
     <div class="nav-body" id="navBody">
-      <button class="tab active" data-page="dashboard">📊 Executive Dashboard</button>
-      <button class="tab" data-page="yearly">📅 Annual Master Plan</button>
-      <button class="tab" data-page="master-dashboard" style="background:linear-gradient(135deg,#f59e0b,#d97706);color:white;font-weight:bold;border:0">🌟 Master Command</button>
-      <button class="tab" data-page="projects">🏗️ Project Register</button>
-      <button class="tab" data-page="boq">💰 BOQ & Estimation</button>
-      <button class="tab" data-page="tor">📋 TOR & Specs</button>
-      <button class="tab" data-page="files">📁 Repository</button>
-      <button class="tab" data-page="kaizen">💡 Kaizen Projects</button>
-      <button class="tab" data-page="opl">📌 OPL Management</button>
-      <button class="tab" data-page="prod-support">🏭 Production Support</button>
-      <button class="tab" data-page="audit-trail">📋 Audit Trail</button>
-    </div>
+<div class="nav-group"><small>สรุปและรายงาน</small><button class="tab active" data-page="dashboard">📊 ภาพรวม</button><button class="tab" data-page="master-dashboard">🌟 ศูนย์สั่งการ</button><button class="tab" data-page="yearly">📅 แผนประจำปี</button></div>
+<div class="nav-group"><small>งานโครงการ / ซ่อมสร้าง</small><button class="tab" data-page="projects">🏗️ ทะเบียนงาน</button><button class="tab" data-page="boq">💰 BOQ ประมาณราคา</button><button class="tab" data-page="tor">📋 TOR ข้อกำหนด</button><button class="tab" data-page="files">📁 คลังไฟล์</button></div>
+<div class="nav-group"><small>ปรับปรุงสายการผลิต</small><button class="tab" data-page="kaizen">💡 Kaizen ลดต้นทุน</button><button class="tab" data-page="prod-support">🏭 สนับสนุนผลิต</button><button class="tab" data-page="opl">📌 OPL</button></div>
+<div class="nav-group"><small>ระบบ</small><button class="tab" data-page="audit-trail">🕓 ประวัติการใช้งาน</button></div>
+</div>
   </div>
 
   <!-- Executive Dashboard -->
