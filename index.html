@@ -2019,5 +2019,42 @@ nav.querySelector('[data-page="findings"]').addEventListener("click",()=>{goToPa
 supabaseClient.auth.onAuthStateChange(()=>setTimeout(load,500));
 })();
 </script>
+<style>
+.metric,.metric *,#actionBar div,#actionBar b{color:var(--ink)!important;opacity:1!important}
+#fdCount:not(:empty){background:#fff;color:#9a3412;border-radius:99px;padding:0 10px;margin-left:6px}
+#findings.active{max-width:1100px;margin:0 auto}
+#findings>.panel{max-width:none!important;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px!important;align-items:end}
+#fdSave{min-height:46px;font-weight:700}
+#fdList img{cursor:zoom-in}
+#imgPop{border:0;padding:8px;border-radius:12px;background:#0f172a;max-width:94vw}
+#imgPop::backdrop{background:rgba(0,0,0,.8)}
+#imgPop img{display:block;max-width:90vw;max-height:80vh}
+#imgPop button{width:100%;margin-top:8px}
+</style>
+<dialog id="imgPop" aria-label="ดูรูป"><img alt="รูปปัญหาขนาดใหญ่"><button type="button">ปิด</button></dialog>
+<script>
+(()=>{
+  const pop=document.getElementById("imgPop");
+  document.getElementById("fdList").addEventListener("click",e=>{
+    if(e.target.tagName!=="IMG")return;
+    pop.querySelector("img").src=e.target.src; pop.showModal();
+  });
+  pop.addEventListener("click",e=>{if(e.target.tagName!=="IMG")pop.close();});
+})();
+</script>
+<style id="big-text">
+main,header{font-size:16px}
+.metric small{font-size:15px!important;font-weight:600}
+.metric strong{font-size:38px!important;line-height:1.2}
+.metric div,.metric span{font-size:14px}
+#actionBar div{font-size:16px}#actionBar b{font-size:36px}
+.system-status-bar,.nav-container span{font-size:15px!important}
+#tickerProj,.nav-container span b{font-size:20px}
+#hero{font-size:16px}#hero strong{font-size:40px}#hero .row{font-size:15px}
+.table-wrap td,.table-wrap th,.badge{font-size:14px!important}
+.panel small,.panel .flex span{font-size:14px!important}
+input,select,textarea,button,button.small,label{font-size:16px!important}
+#navBody .tab{font-size:17px!important}
+</style>
 </body>
 </html>
