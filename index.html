@@ -1942,5 +1942,82 @@ document.body.classList.add("clip");
 document.getElementById("filterPeriod").addEventListener("change",renderDashboard);
 document.getElementById("styleToggle").addEventListener("click",e=>{e.target.textContent=document.body.classList.toggle("clip")?"ดีไซน์เดิม":"ดีไซน์สว่าง"});
 </script>
+<script>
+(()=>{
+const T="shera_findings", q=id=>document.getElementById(id);
+const opt=a=>a.map(x=>`<option>${x}</option>`).join("");
+const types=["ซ่อมแซม","Landscape","ลดต้นทุน"], states=["ใหม่","กำลังแก้","ปิดแล้ว"];
+let rows=[], tab="ใหม่";
+const nav=q("navBody");
+nav.insertAdjacentHTML("afterbegin",'<button class="tab" data-page="findings" style="grid-column:1/-1;background:#c2410c;color:#fff;font-size:17px;font-weight:700">📸 งานตรวจพบ <span id="fdCount"></span></button>');
+q("dashboard").parentElement.insertAdjacentHTML("beforeend",`<section class="page" id="findings"><h2>📸 งานตรวจพบ</h2>
+<div class="panel" style="display:grid;gap:8px;max-width:520px">
+<label>รูปถ่าย<input type="file" id="fdPhoto" accept="image/*"></label>
+<label>ประเภทงาน<select id="fdType">${opt(types)}</select></label>
+<label>สถานที่<input id="fdLoc"></label>
+<label>ปัญหาที่พบ<textarea id="fdProblem"></textarea></label>
+<label>ความเร่งด่วน<select id="fdUrgent">${opt(["ด่วน","ปกติ","เฝ้าระวัง"])}</select></label>
+<button type="button" id="fdSave">ส่งรายงาน</button></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">${states.map(s=>`<button type="button" class="small" data-tab="${s}">${s}</button>`).join("")}
+<select id="fdFilter" style="width:auto"><option value="">ทุกประเภท</option>${opt(types)}</select></div>
+<div id="fdList" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px"></div></section>`);
+
+const shrink=async file=>{
+  const img=await createImageBitmap(file), k=Math.min(1,1280/Math.max(img.width,img.height));
+  const c=document.createElement("canvas"); c.width=img.width*k; c.height=img.height*k;
+  c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+  return new Promise(r=>c.toBlob(r,"image/jpeg",.8));
+};
+async function load(){
+  if(!currentUser)return;
+  const {data,error}=await supabaseClient.from(T).select("*").order("created_at",{ascending:false}).limit(200);
+  if(error){q("fdList").textContent="โหลดไม่สำเร็จ: "+error.message;return;}
+  rows=data;
+  const paths=rows.map(r=>r.photo_path).filter(Boolean);
+  if(paths.length){
+    const {data:u}=await supabaseClient.storage.from("findings").createSignedUrls(paths,3600);
+    rows.forEach(r=>r.url=u?.find(x=>x.path===r.photo_path)?.signedUrl);
+  }
+  draw();
+}
+function draw(){
+  q("fdCount").textContent=rows.filter(r=>r.status==="ใหม่").length||"";
+  const list=rows.filter(r=>r.status===tab&&(!q("fdFilter").value||r.job_type===q("fdFilter").value));
+  q("fdList").innerHTML=list.map(r=>`<div class="panel">${r.url?`<img src="${esc(r.url)}" alt="รูปปัญหา" style="width:100%;height:160px;object-fit:cover;border-radius:8px">`:""}
+  <b>INS-${String(r.no).padStart(3,"0")} · ${{"ด่วน":"🔴","ปกติ":"🟢"}[r.urgency]||"🟡"} ${esc(r.urgency)}</b>
+  <div>${esc(r.location)} · ${esc(r.job_type)}</div><p>${esc(r.problem)}</p>
+  <small>${new Date(r.created_at).toLocaleString("th-TH")}</small>
+  <select data-id="${esc(r.id)}" aria-label="สถานะ">${states.map(s=>`<option${s===r.status?" selected":""}>${s}</option>`).join("")}</select></div>`).join("")||"<p>ยังไม่มีรายการ</p>";
+}
+q("fdSave").addEventListener("click",async e=>{
+  const location=q("fdLoc").value.trim(), problem=q("fdProblem").value.trim(), file=q("fdPhoto").files[0];
+  if(!currentUser||!location||!problem)return showToast("กรอกสถานที่และปัญหาก่อน");
+  e.target.disabled=true;
+  try{
+    let photo_path=null;
+    if(file){
+      photo_path=`${currentUser.id}/${crypto.randomUUID()}.jpg`;
+      const {error}=await supabaseClient.storage.from("findings").upload(photo_path,await shrink(file),{contentType:"image/jpeg"});
+      if(error)throw error;
+    }
+    const {error}=await supabaseClient.from(T).insert({job_type:q("fdType").value,location,problem,urgency:q("fdUrgent").value,photo_path});
+    if(error)throw error;
+    q("fdLoc").value=q("fdProblem").value=q("fdPhoto").value="";
+    showToast("บันทึกแล้ว"); await load();
+  }catch(err){showToast("บันทึกไม่สำเร็จ: "+err.message);}
+  finally{e.target.disabled=false;}
+});
+q("findings").addEventListener("click",e=>{if(e.target.dataset.tab){tab=e.target.dataset.tab;draw();}});
+q("findings").addEventListener("change",async e=>{
+  if(e.target.id==="fdFilter")return draw();
+  if(!e.target.dataset.id)return;
+  const {error}=await supabaseClient.from(T).update({status:e.target.value}).eq("id",e.target.dataset.id);
+  if(error)showToast("เปลี่ยนสถานะไม่สำเร็จ");
+  await load();
+});
+nav.querySelector('[data-page="findings"]').addEventListener("click",()=>{goToPage("findings");load();});
+supabaseClient.auth.onAuthStateChange(()=>setTimeout(load,500));
+})();
+</script>
 </body>
 </html>
