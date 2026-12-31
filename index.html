@@ -209,7 +209,7 @@ body.clip .panel::after,body.clip .metric::after,body.clip #actionBar div::after
     <div class="glass-tools">
       <label style="margin:0">สี <input type="color" id="bgColor" value="#15966f"></label>
       <label style="margin:0">ความใส <input type="range" id="glassRange" min="0" max="15" value="8"></label>
-      <button type="button" class="small" id="styleToggle">ดีไซน์เดิม</button>
+      <button type="button" class="small" id="styleToggle">ดีไซน์สว่าง</button>
       <button type="button" class="small" id="waveToggle">หยุดคลื่น</button>
     </div>
     <select id="themeSelector" style="width:auto;padding:5px 10px;font-size:12px">
@@ -1938,7 +1938,7 @@ $("signOutButton").addEventListener("click",async()=>{
 })();
 </script>
 <script>
-document.body.classList.add("clip");
+
 document.getElementById("filterPeriod").addEventListener("change",renderDashboard);
 document.getElementById("styleToggle").addEventListener("click",e=>{e.target.textContent=document.body.classList.toggle("clip")?"ดีไซน์เดิม":"ดีไซน์สว่าง"});
 </script>
@@ -2020,7 +2020,6 @@ supabaseClient.auth.onAuthStateChange(()=>setTimeout(load,500));
 })();
 </script>
 <style>
-.metric,.metric *,#actionBar div,#actionBar b{color:var(--ink)!important;opacity:1!important}
 #fdCount:not(:empty){background:#fff;color:#9a3412;border-radius:99px;padding:0 10px;margin-left:6px}
 #findings.active{max-width:1100px;margin:0 auto}
 #findings>.panel{max-width:none!important;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px!important;align-items:end}
@@ -2042,21 +2041,21 @@ supabaseClient.auth.onAuthStateChange(()=>setTimeout(load,500));
   pop.addEventListener("click",e=>{if(e.target.tagName!=="IMG")pop.close();});
 })();
 </script>
-<style id="big-text">
-@import url('https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap');
-body,button,input,select,textarea{font-family:'Sarabun','Segoe UI',Tahoma,sans-serif!important}
-body{font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased}
-h2{font-size:20px;font-weight:700}h3{font-size:16px;font-weight:600}
-.metric small{font-size:13px!important;font-weight:500}
-.metric strong{font-size:26px!important;font-weight:700;line-height:1.3}
-#actionBar div{font-size:14px}#actionBar b{font-size:26px}
-#hero{font-size:14px}#hero strong{font-size:28px}#hero .row{font-size:14px}
-.table-wrap td{font-size:14px}.table-wrap th{font-size:13px;font-weight:600}
-.badge{font-size:12px!important}
-input,select,textarea,button,label{font-size:14px}
-#navBody .tab{font-size:14px!important;font-weight:500}
-#navBody .tab[data-page="findings"]{font-size:16px!important;font-weight:700}
-#navBody.collapsed{display:none!important}
+<style id="big-text">#navBody.collapsed{display:none!important}</style>
+<style id="side-menu">
+@media(min-width:1000px){
+  body{padding-left:250px!important}
+  .nav-container{position:fixed!important;left:0;top:0;bottom:0;width:250px;box-sizing:border-box;margin:0!important;padding:10px!important;border-radius:0 18px 18px 0!important;overflow-y:auto;z-index:100}
+  .nav-header-bar{flex-direction:column;align-items:stretch!important;gap:8px}
+  .nav-ticker{flex-direction:column;align-items:flex-start!important;gap:2px!important}
+  #navBody{display:flex!important;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:8px;margin-top:8px}
+  #navBody>*{flex-shrink:0}
+  .nav-group{border:0!important;border-top:1px solid var(--line)!important;border-radius:0!important;padding:8px 0 0!important;gap:2px!important}
+  #navBody .tab:not([data-page="findings"]):not(.active){background:transparent;border-color:transparent}
+  #navBody .tab{padding:8px 10px}
+  #navBody .tab:not(.active):not([data-page="findings"]):hover{background:color-mix(in srgb,var(--ink) 10%,transparent)}
+  #navBody.collapsed{display:none!important}
+}
 </style>
 </body>
 </html>
