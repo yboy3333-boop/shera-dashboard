@@ -163,6 +163,19 @@ button{transition:filter .15s}button:hover{filter:brightness(1.08)}
 body.still ::after{animation-play-state:paused!important}
 @media(prefers-reduced-motion:reduce){.panel::after,.metric::after,#actionBar div::after{animation:none!important}}
 </style>
+<style>.badge-danger{animation:blink 2s ease-in-out infinite}@keyframes blink{50%{opacity:.45}}@media(prefers-reduced-motion:reduce){.badge-danger{animation:none}}</style>
+<style id="clip-style">
+body.clip{--bg:#eef3fc!important;--bg-dark:#dde8fb!important;--panel:#fff!important;--ink:#0f172a!important;--muted:#475569!important;--line:#e2e8f0!important;--header-text:#0f172a!important}
+body.clip .water{display:none}
+body.clip .panel,body.clip .metric{background:#fff;border-color:#e2e8f0;border-radius:16px;box-shadow:0 6px 20px rgba(30,64,175,.08)}
+body.clip .panel::after,body.clip .metric::after,body.clip #actionBar div::after{display:none}
+#hero{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin:12px 0}
+#hero>div{background:var(--panel);color:var(--ink);border-radius:16px;padding:16px 18px;box-shadow:0 6px 20px rgba(30,64,175,.12)}
+#hero .main{background:linear-gradient(135deg,#1d4ed8,#2f6bea);color:#fff}
+#hero strong{display:block;font-size:34px}
+#hero .bar-bg{background:#94a3b855;margin:8px 0}
+#hero .row{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);cursor:pointer;font-size:13px}
+</style>
 </head>
 <body data-theme="green">
 
@@ -192,6 +205,7 @@ body.still ::after{animation-play-state:paused!important}
     <div class="glass-tools">
       <label style="margin:0">สี <input type="color" id="bgColor" value="#15966f"></label>
       <label style="margin:0">ความใส <input type="range" id="glassRange" min="0" max="15" value="8"></label>
+      <button type="button" class="small" id="styleToggle">ดีไซน์เดิม</button>
       <button type="button" class="small" id="waveToggle">หยุดคลื่น</button>
     </div>
     <select id="themeSelector" style="width:auto;padding:5px 10px;font-size:12px">
@@ -251,11 +265,13 @@ body.still ::after{animation-play-state:paused!important}
       <button id="clearFilters">ล้างตัวกรอง</button>
     </div>
     <div class="panel filters">
-      <div><label for="filterCategory">หมวดหมู่โครงการ</label><select id="filterCategory"></select></div>
+      <div><label for="filterPeriod">ช่วงเวลา</label><select id="filterPeriod"><option value="">ทั้งหมด</option><option value="m">เดือนนี้</option><option value="q">ไตรมาสนี้</option><option value="y">ปีนี้</option><option value="ny">ปีหน้า</option></select></div>
+<div><label for="filterCategory">หมวดหมู่โครงการ</label><select id="filterCategory"></select></div>
       <div><label for="filterStatus">สถานะโครงการ</label><select id="filterStatus"></select></div>
       <div><label for="search">ค้นหาโครงการ</label><input id="search" placeholder="ชื่อโครงการ พื้นที่ หรือผู้รับผิดชอบ"></div>
     </div>
-    <div class="metrics">
+    <div id="hero"></div>
+<div class="metrics">
       <div class="metric"><small>โครงการทั้งหมด</small><strong id="kProjects">0</strong><small>โครงการ</small></div>
       <div class="metric" style="--accent:#2864e8"><small>งบประมาณรวม</small><strong id="kBudget">฿0</strong><small>บาท</small></div>
       <div class="metric" style="--accent:#8b5cf6"><small>ยอด BOQ รวม</small><strong id="kBOQ">฿0</strong><small>บาท</small></div>
@@ -665,8 +681,13 @@ $("themeSelector").value=savedTheme;
 
 async function loadAllData(){
   if(!currentUser)throw new Error("กรุณาเข้าสู่ระบบก่อน");
-  const {data,error}=await supabaseClient.from("shera_dashboard_projects").select("*").eq("owner_id",currentUser.id);
+  const data=[];
+for(let from=0;;){
+  const {data:page,error}=await supabaseClient.from("shera_dashboard_projects").select("*").eq("owner_id",currentUser.id).order("id").range(from,from+999);
   if(error)throw error;
+  if(!page.length)break;
+  data.push(...page); from+=page.length;
+}
   
   projects=[]; kaizens=[]; opls=[]; prodSupports=[]; auditLogs=[];
   (data||[]).forEach(row=>{
@@ -715,9 +736,10 @@ async function logAuditTrail(action, target){
   if(!currentUser) return;
   const auditId = "audit_" + uid();
   const auditObj = { user: currentUser.email, action: action, target: target, time: new Date().toISOString() };
-  await supabaseClient.from("shera_dashboard_projects").upsert({
-    id: auditId, owner_id: currentUser.id, data: auditObj, updated_at: new Date().toISOString()
+  const {error} = await supabaseClient.from("shera_dashboard_projects").upsert({
+id: auditId, owner_id: currentUser.id, data: auditObj, updated_at: new Date().toISOString()
   }, {onConflict: "id"});
+if(error){ console.error(error); showToast("บันทึกประวัติการใช้งานไม่สำเร็จ"); }
 }
 
 function showToast(message){
@@ -732,6 +754,7 @@ function boqTotal(project){
 }
 
 function budgetBadge(budget, boq){
+if(!Number(budget) && !Number(boq)) return '<span class="badge">⚪ ยังไม่ระบุงบ</span>';
   const diff = Number(budget||0) - Number(boq||0);
   if(diff >= 0) return `<span class="badge badge-success">🟢 ประหยัด ฿${diff.toLocaleString("th-TH",{maximumFractionDigits:2})}</span>`;
   return `<span class="badge badge-danger">🔴 เกินงบ ฿${Math.abs(diff).toLocaleString("th-TH",{maximumFractionDigits:2})}</span>`;
@@ -742,6 +765,7 @@ function visibleProjects(){
   const status=$("filterStatus").value;
   const query=$("search").value.trim().toLowerCase();
   return projects.filter(project=>
+    inPeriod(project) &&
     (!category||project.category===category) &&
     (status===""||Number(project.status)===Number(status)) &&
     (!query||[project.name,project.area,project.owner,project.contractor].join(" ").toLowerCase().includes(query))
@@ -805,7 +829,7 @@ window.openStatusModal=function(projectId){
 
 function statusBadge(project){
   const index=Math.max(0,Math.min(7,Number(project.status)||0));
-  return `<span class="badge" onclick="openStatusModal('${esc(project.id)}')" style="color:${STATUS_COLORS[index]};background:${STATUS_COLORS[index]}20;cursor:pointer">${index+1}. ${esc(STATUSES[index])}</span>`;
+  return `<span class="badge" onclick="openStatusModal('${jsq(project.id)}')" style="color:${STATUS_COLORS[index]};background:${STATUS_COLORS[index]}20;cursor:pointer">${index+1}. ${esc(STATUSES[index])}</span>`;
 }
 
 function csvQuote(value){
@@ -1047,7 +1071,7 @@ function renderDashboard(){
   const max=Math.max(1,...top.flatMap(p=>[Number(p.budget)||0,boqTotal(p)]));
   $("budgetChart").innerHTML=top.length?top.map(p=>{
     const b=Number(p.budget)||0, q=boqTotal(p);
-    return `<div style="margin:12px 0" onclick="openStatusModal('${esc(p.id)}')" style="cursor:pointer">
+    return `<div style="margin:12px 0" onclick="openStatusModal('${jsq(p.id)}')" style="cursor:pointer">
       <div class="flex"><b style="font-size:12px">${esc(p.name)}</b> <span>${budgetBadge(b, q)}</span></div>
       <div class="flex" style="font-size:11px;color:var(--muted);margin-top:2px"><span>งบ: ${money(b)}</span><span>BOQ: ${money(q)}</span></div>
       <div class="bar-bg" style="margin-top:3px"><div class="bar" style="width:${b/max*100}%;background:#2864e8"></div></div>
@@ -1137,6 +1161,7 @@ function renderYearly(){
   }
 }
 
+function jsq(v){ return esc(String(v??"").replace(/\\/g,"\\\\").replace(/'/g,"\\'").replace(/\r?\n/g," ")); }
 function health(p){
   const has=p.progress!==null&&p.progress!==undefined, pr=Number(p.progress)||0;
   if(Number(p.status)===7||pr>=100)return{rank:4,cls:"badge-success",text:"🟢 เสร็จแล้ว"};
@@ -1153,7 +1178,26 @@ function health(p){
   return{rank:3,cls:"badge-success",text:"🟢 ตามแผน"};
 }
 
+function inPeriod(p){
+  const v=$("filterPeriod").value; if(!v)return true;
+  const a=p.startDate||p.endDate, b=p.endDate||p.startDate; if(!a)return false;
+  const n=new Date(), y=n.getFullYear(), m=n.getMonth();
+  const r={m:[m,1],q:[m-m%3,3],y:[0,12],ny:[12,12]}[v];
+  const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+  return a<=iso(new Date(y,r[0]+r[1],0)) && b>=iso(new Date(y,r[0],1));
+}
+function renderHero(list){
+  const set=list.filter(p=>Number(p.budget)>0);
+  const target=set.reduce((s,p)=>s+Number(p.budget),0), used=set.reduce((s,p)=>s+boqTotal(p),0);
+  const diff=target?(used-target)/target*100:0;
+  const top=[...list].sort((a,b)=>health(a).rank-health(b).rank||(Number(b.budget)||0)-(Number(a.budget)||0)).slice(0,5);
+  $("hero").innerHTML=`<div class="main">ยอด BOQ เทียบงบอนุมัติ<strong>${money(used)}</strong>
+    <div class="bar-bg"><div class="bar" style="width:${target?Math.min(100,used/target*100):0}%;background:#5eead4"></div></div>
+    เป้า ${money(target)} · ${!target?"ยังไม่ระบุงบ":(diff>0?"เกิน ":"ต่ำกว่า ")+Math.abs(diff).toFixed(1)+"%"}</div>
+    <div><b>Top 5 งานที่ต้องติดตาม</b>${top.map(p=>`<div class="row" onclick="openStatusModal('${jsq(p.id)}')"><span>${esc(p.name)}</span><span>${health(p).text}</span></div>`).join("")||"<p>ไม่มีงานในช่วงนี้</p>"}</div>`;
+}
 function renderActionBar(list){
+  renderHero(list);
   const n=[0,0,0,0,0]; list.forEach(p=>n[health(p).rank]++);
   $("actionBar").innerHTML=[["ต้องแก้ด่วน",n[0],"#dc2626"],["เฝ้าระวัง",n[1],"#d97706"],["ข้อมูลไม่ครบ",n[2],"#64748b"],["ตามแผน / เสร็จ",n[3]+n[4],"#16a34a"]]
     .map(([t,v,c])=>`<div style="border-color:${c}">${t}<b>${v}</b></div>`).join("");
@@ -1361,7 +1405,7 @@ function renderMasterDashboard(){
     ...opls.map(o=>({id:o.id, type:'OPL', title:o.title, date:o.updatedAt||'-', status:o.category}))
   ].sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,10);
 
-  $("mcFeedTable").innerHTML=allItems.length?`<table><thead><tr><th>ประเภทระบบ</th><th>ชื่องาน / หัวข้อ</th><th>สถานะ / หมวดหมู่</th><th>วันที่อัปเดต</th></tr></thead><tbody>${allItems.map(it=>`<tr style="cursor:pointer" onclick="handleFeedClick('${esc(it.type)}','${esc(it.id)}')">
+  $("mcFeedTable").innerHTML=allItems.length?`<table><thead><tr><th>ประเภทระบบ</th><th>ชื่องาน / หัวข้อ</th><th>สถานะ / หมวดหมู่</th><th>วันที่อัปเดต</th></tr></thead><tbody>${allItems.map(it=>`<tr style="cursor:pointer" onclick="handleFeedClick('${jsq(it.type)}','${jsq(it.id)}')">
     <td><span class="badge" style="background:#e0f2fe;color:#0369a1">${esc(it.type)}</span></td>
     <td><b>${esc(it.title)}</b></td>
     <td>${esc(it.status)}</td>
@@ -1461,7 +1505,7 @@ function renderFiles(){
   $("fileContent").innerHTML=`<div class="section">
     <h3>${esc(project.name)}</h3>
     <h4>📸 รูปภาพหน้างาน (คลิกเพื่อดูรูปใหญ่)</h4>
-    <div class="thumb-grid">${imgs.map(img=>`<div class="thumb"><img src="${esc(fixImageUrl(img.url))}" alt="" onclick="openLightbox('${esc(img.url)}','${esc(img.name)}')"><div style="font-size:11px;margin-top:4px">${esc(img.name)}</div><button class="small danger" style="margin-top:4px;width:100%" data-del-img="${img.id}">ลบ</button></div>`).join("")}</div>
+    <div class="thumb-grid">${imgs.map(img=>`<div class="thumb"><img src="${esc(fixImageUrl(img.url))}" alt="" onclick="openLightbox('${jsq(img.url)}','${jsq(img.name)}')"><div style="font-size:11px;margin-top:4px">${esc(img.name)}</div><button class="small danger" style="margin-top:4px;width:100%" data-del-img="${img.id}">ลบ</button></div>`).join("")}</div>
     <form id="imgForm" style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
       <input name="imgName" placeholder="ชื่อรูป" required style="flex:1">
       <input name="imgUrl" placeholder="ลิงก์รูปภาพ หรือ Google Drive" required style="flex:2">
@@ -1549,7 +1593,7 @@ $("oplViewMode").addEventListener("change",renderOpl);
 $("prodYear").addEventListener("change",renderProdSupport);
 $("prodViewMode").addEventListener("change",renderProdSupport);
 $("clearFilters").addEventListener("click",()=>{jsonResetFilters();renderDashboard();});
-function jsonResetFilters(){$("filterCategory").value="";$("filterStatus").value="";$("search").value="";}
+function jsonResetFilters(){$("filterPeriod").value="";$("filterCategory").value="";$("filterStatus").value="";$("search").value="";}
 
 $("showAllProjects").addEventListener("click",()=>goToPage("projects"));
 $("addProject").addEventListener("click",()=>openProjectDialog());
@@ -1895,6 +1939,11 @@ $("signOutButton").addEventListener("click",async()=>{
   $('themeSelector').addEventListener('change',()=>{set('shera_color',null);color(null)});
   $('waveToggle').addEventListener('click',e=>{e.target.textContent=b.classList.toggle('still')?'เล่นคลื่น':'หยุดคลื่น'});
 })();
+</script>
+<script>
+document.body.classList.add("clip");
+document.getElementById("filterPeriod").addEventListener("change",renderDashboard);
+document.getElementById("styleToggle").addEventListener("click",e=>{e.target.textContent=document.body.classList.toggle("clip")?"ดีไซน์เดิม":"ดีไซน์สว่าง"});
 </script>
 </body>
 </html>
