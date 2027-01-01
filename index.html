@@ -499,7 +499,9 @@ body.clip .panel::after,body.clip .metric::after,body.clip #actionBar div::after
         <div><label for="pBudget">งบประมาณ (บาท)</label><input id="pBudget" type="number" min="0" step="0.01" value="0"></div>
         <div><label for="pStartDate">วันที่เริ่มต้น</label><input id="pStartDate" type="date"></div>
         <div><label for="pEndDate">วันที่สิ้นสุด</label><input id="pEndDate" type="date"></div>
-        <div><label for="pProgress">ความก้าวหน้า (%)</label><input id="pProgress" type="number" min="0" max="100" step="1"></div>
+        <div><label for="pFullCost">ราคาถ้าจ้างทั้งหมด (บาท)</label><input id="pFullCost" type="number" min="0" step="0.01"></div>
+<div><label for="pReuse">ของเดิม / แรงงานภายในที่ใช้</label><input id="pReuse" placeholder="เช่น โครงป้อมเดิม, ไม้เฌอร่าคงเหลือ, พ่อบ้าน"></div>
+<div><label for="pProgress">ความก้าวหน้า (%)</label><input id="pProgress" type="number" min="0" max="100" step="1"></div>
 <div><label for="pArea">พื้นที่/อาคาร</label><input id="pArea"></div>
         <div><label for="pOwner">ผู้รับผิดชอบ</label><input id="pOwner"></div>
         <div><label for="pContractor">ผู้รับเหมา</label><input id="pContractor"></div>
@@ -1045,7 +1047,88 @@ async function exportPowerPoint(){
     showToast("Export PPT failed: " + err.message);
   }
 }
-$("exportPpt").addEventListener("click",()=>exportPowerPoint());
+async function exportDashboardPpt(page){
+  const Pptx=window.PptxGenJS||window.pptxgen;
+  if(!Pptx)return showToast("PPT library not loaded.");
+  try{
+    showToast("กำลังสร้างสไลด์...");
+    const ppt=new Pptx(); ppt.layout="LAYOUT_WIDE";
+    const F="Tahoma", NAVY="0F172A", list=visibleProjects();
+    const slide=title=>{
+      const s=ppt.addSlide(); s.background={color:"EEF3FC"};
+      s.addShape("rect",{x:0,y:0,w:13.33,h:.9,fill:{color:NAVY}});
+      s.addText(title,{x:.4,y:.15,w:9,h:.6,fontFace:F,fontSize:24,bold:true,color:"FFFFFF"});
+      s.addText("SHERA · "+new Date().toLocaleDateString("th-TH"),{x:9.4,y:.15,w:3.5,h:.6,fontFace:F,fontSize:12,color:"CBD5E1",align:"right"});
+      return s;
+    };
+    const box=(s,x,y,w,h,color)=>{
+      s.addShape("rect",{x,y,w,h,fill:{color:"FFFFFF"},line:{color:"CBD5E1",width:1}});
+      if(color)s.addShape("rect",{x,y,w:.09,h,fill:{color}});
+    };
+    const text=(s,t,x,y,w,h,o={})=>s.addText(String(t),{x,y,w,h,fontFace:F,fontSize:13,color:NAVY,valign:"middle",...o});
+    const cards=(s,y,items)=>items.forEach(([label,value,color],i)=>{
+      const x=.4+i*3.18; box(s,x,y,3,1.35,color);
+      text(s,label,x+.2,y+.1,2.7,.4,{color:"475569"});
+      text(s,value,x+.2,y+.5,2.7,.75,{fontSize:28,bold:true});
+    });
+
+    if(page!=="findings"){
+      const budget=list.reduce((a,p)=>a+(Number(p.budget)||0),0), boq=list.reduce((a,p)=>a+boqTotal(p),0);
+      const n=[0,0,0,0,0]; list.forEach(p=>n[health(p).rank]++);
+      let s=slide("ภาพรวมงาน");
+      cards(s,1.2,[["งานทั้งหมด",list.length,"15966F"],["งบประมาณรวม",money(budget),"2864E8"],["ยอด BOQ รวม",money(boq),"8B5CF6"],["กำลังก่อสร้าง/ปรับปรุง",list.filter(p=>Number(p.status)===6).length,"F59E0B"]]);
+      cards(s,2.75,[["ต้องแก้ด่วน",n[0],"DC2626"],["เฝ้าระวัง",n[1],"D97706"],["ข้อมูลไม่ครบ",n[2],"64748B"],["ตามแผน / เสร็จ",n[3]+n[4],"16A34A"]]);
+      if(list.length){
+        const count=key=>{const m={};list.forEach(p=>{const k=key(p);m[k]=(m[k]||0)+1});return [{name:"จำนวนงาน",labels:Object.keys(m),values:Object.values(m)}]};
+        const base={showTitle:true,titleFontSize:14,titleFontFace:F,dataLabelFontSize:11,catAxisLabelFontSize:10,legendFontSize:10,legendFontFace:F};
+        box(s,.4,4.3,6.2,3); box(s,6.75,4.3,6.18,3);
+        s.addChart("doughnut",count(p=>STATUSES[Number(p.status)-1]||"ไม่ระบุ"),{...base,x:.5,y:4.35,w:6,h:2.9,title:"สัดส่วนตามสถานะ",showLegend:true,legendPos:"r",showValue:true,holeSize:60,chartColors:STATUS_COLORS.map(c=>c.slice(1))});
+        s.addChart("bar",count(p=>p.category||"ไม่ระบุ"),{...base,x:6.85,y:4.35,w:5.98,h:2.9,title:"จำนวนงานตามหมวดหมู่",barDir:"bar",showValue:true,chartColors:["2864E8"]});
+      }
+      s=slide("งบประมาณ และ Top 5 งานที่ต้องติดตาม");
+      const top=[...list].sort((a,b)=>health(a).rank-health(b).rank||(Number(b.budget)||0)-(Number(a.budget)||0)).slice(0,5);
+      const max=Math.max(1,...top.map(p=>Math.max(Number(p.budget)||0,boqTotal(p))));
+      top.forEach((p,i)=>{
+        const y=1.15+i*1.22, b=Number(p.budget)||0, q=boqTotal(p);
+        box(s,.4,y,12.53,1.08,["DC2626","D97706","64748B","16A34A","16A34A"][health(p).rank]);
+        text(s,p.name,.65,y+.08,5.2,.5,{fontSize:15,bold:true});
+        text(s,health(p).text.replace(/^\S+\s/,""),.65,y+.6,5.2,.35,{color:"475569"});
+        [[b,"2864E8","งบ",.14],[q,"15966F","BOQ",.62]].forEach(([v,color,label,dy])=>{
+          if(v)s.addShape("rect",{x:6.1,y:y+dy,w:4.4*v/max,h:.3,fill:{color}});
+          text(s,label+" "+money(v),10.6,y+dy-.03,2.25,.36,{fontSize:12,align:"right"});
+        });
+      });
+    }
+
+    const {data,error}=await supabaseClient.from("shera_findings").select("*").order("created_at",{ascending:false}).limit(24);
+    if(error&&page==="findings")throw error;
+    const rows=data||[];
+    for(let i=0;i<rows.length;i+=3){
+      const s=slide("งานตรวจพบ");
+      for(const [j,r] of rows.slice(i,i+3).entries()){
+        const x=.4+j*4.23; box(s,x,1.2,4.05,5.9);
+        if(r.photo_path){
+          const {data:blob}=await supabaseClient.storage.from("findings").download(r.photo_path);
+          if(blob){
+            const img=await createImageBitmap(blob), k=Math.min(3.75/img.width,3.1/img.height);
+            const uri=await new Promise(done=>{const f=new FileReader();f.onload=()=>done(f.result);f.readAsDataURL(blob)});
+            s.addImage({data:uri,x:x+.15+(3.75-img.width*k)/2,y:1.35+(3.1-img.height*k)/2,w:img.width*k,h:img.height*k});
+          }
+        }
+        text(s,`INS-${String(r.no).padStart(3,"0")} · ${r.urgency} · ${r.status}`,x+.15,4.6,3.75,.4,{bold:true,color:r.urgency==="ด่วน"?"DC2626":NAVY});
+        text(s,`${r.location} · ${r.job_type}`,x+.15,5.05,3.75,.5,{color:"475569"});
+        text(s,r.problem,x+.15,5.6,3.75,1.35,{fontSize:14,valign:"top",fit:"shrink"});
+      }
+    }
+    if(page==="findings"&&!rows.length)return showToast("ยังไม่มีงานตรวจพบ");
+    await ppt.writeFile({fileName:`SHERA-${page}-Report.pptx`});
+    showToast("ส่งออก PowerPoint แล้ว");
+  }catch(e){console.error(e);showToast("ส่งออกไม่สำเร็จ: "+e.message);}
+}
+$("exportPpt").addEventListener("click",()=>{
+  const page=document.querySelector(".page.active")?.id;
+  return ["dashboard","master-dashboard","findings"].includes(page)?exportDashboardPpt(page):exportPowerPoint();
+});
 
 function renderDashboard(){
   const list=visibleProjects();
@@ -1159,6 +1242,13 @@ function renderYearly(){
 }
 
 function jsq(v){ return esc(String(v??"").replace(/\\/g,"\\\\").replace(/'/g,"\\'").replace(/\r?\n/g," ")); }
+function reducedCost(p){
+  const full=Number(p.fullCost)||0; if(!full)return "";
+  const paid=p.poData?.actualPaid;
+  if(paid===undefined||paid===null||paid==="")return "ลดได้: รอยอดจ่ายจริง";
+  const d=full-Number(paid);
+  return (d>=0?"ลดได้ ":"เกินราคาจ้าง ")+money(Math.abs(d))+` (${(Math.abs(d)/full*100).toFixed(1)}%)`;
+}
 function health(p){
   const has=p.progress!==null&&p.progress!==undefined, pr=Number(p.progress)||0;
   if(Number(p.status)===7||pr>=100)return{rank:4,cls:"badge-success",text:"🟢 เสร็จแล้ว"};
@@ -1206,7 +1296,7 @@ function projectTable(list){
     <td><b>${esc(p.name)}</b><br><span class="muted">${esc(p.area||"-")}</span></td>
     <td>${esc(p.category||"-")}</td>
     <td>${statusBadge(p)}</td>
-    <td>งบ: ${money(p.budget)}<br>BOQ: ${money(boqTotal(p))}</td>
+    <td>งบ: ${money(p.budget)}<br>BOQ: ${money(boqTotal(p))}${reducedCost(p)?`<br><b>${esc(reducedCost(p))}</b>`:""}</td>
     <td>${budgetBadge(p.budget, boqTotal(p))}</td>
     <td>${esc(p.owner||"-")}</td>
     <td><span class="badge ${health(p).cls}">${health(p).text}</span><br>${p.endDate?new Date(p.endDate+"T00:00:00").toLocaleDateString("th-TH"):"ยังไม่กำหนด"} · ${p.progress==null?"-":esc(p.progress)+"%"}</td>
@@ -1610,6 +1700,8 @@ function openProjectDialog(p=null){
     $("pStartDate").value=p?.startDate||"";
     $("pEndDate").value=p?.endDate||"";
     $("pProgress").value=p?.progress??"";
+    $("pFullCost").value=p?.fullCost??"";
+    $("pReuse").value=p?.reuse||"";
 $("pArea").value=p?.area||"";
     $("pOwner").value=p?.owner||"";
     $("pContractor").value=p?.contractor||"";
@@ -1645,6 +1737,7 @@ $("projectForm").addEventListener("submit",async e=>{
     status:Number($("pStatus").value), budget:Number($("pBudget").value)||0,
     startDate:$("pStartDate").value, endDate:$("pEndDate").value,
     progress:$("pProgress").value===""?null:Number($("pProgress").value),
+    fullCost:$("pFullCost").value===""?null:Number($("pFullCost").value), reuse:$("pReuse").value.trim(),
 area:$("pArea").value.trim(), owner:$("pOwner").value.trim(),
     contractor:$("pContractor").value.trim(), notes:$("pNotes").value.trim(),
     ehs:{
