@@ -1102,7 +1102,29 @@ async function exportDashboardPpt(page){
 
     const {data,error}=await supabaseClient.from("shera_findings").select("*").order("created_at",{ascending:false}).limit(24);
     if(error&&page==="findings")throw error;
-    const rows=data||[];
+    const all=data||[], rows=all.filter(r=>!r.after_photo_path);
+    const place=async(s,path,x,y,w,h)=>{
+      if(!path)return;
+      const {data:blob}=await supabaseClient.storage.from("findings").download(path);
+      if(!blob)return;
+      const img=await createImageBitmap(blob), k=Math.min(w/img.width,h/img.height);
+      const uri=await new Promise(done=>{const f=new FileReader();f.onload=()=>done(f.result);f.readAsDataURL(blob)});
+      s.addImage({data:uri,x:x+(w-img.width*k)/2,y:y+(h-img.height*k)/2,w:img.width*k,h:img.height*k});
+    };
+    for(const r of all.filter(r=>r.after_photo_path)){
+      const s=slide(`ก่อน / หลัง · INS-${String(r.no).padStart(3,"0")}`);
+      box(s,.4,1.15,6.2,4.35,"DC2626"); box(s,6.75,1.15,6.18,4.35,"16A34A");
+      text(s,"ก่อนปรับปรุง",.65,1.2,5.8,.45,{fontSize:16,bold:true,color:"DC2626"});
+      text(s,"หลังปรับปรุง",7,1.2,5.7,.45,{fontSize:16,bold:true,color:"16A34A"});
+      await place(s,r.photo_path,.65,1.75,5.75,3.6);
+      await place(s,r.after_photo_path,6.95,1.75,5.8,3.6);
+      box(s,.4,5.65,12.53,1.6);
+      text(s,`สถานที่: ${r.location} · ${r.job_type} · ${r.urgency}`,.6,5.72,12.1,.4,{bold:true});
+      text(s,`ปัญหา: ${r.problem}`,.6,6.12,12.1,.4,{fit:"shrink"});
+      text(s,`การแก้ไข: ${r.fix_note||"แก้ไขเรียบร้อย"}`,.6,6.52,12.1,.4,{fit:"shrink"});
+      const d=v=>v?new Date(v).toLocaleDateString("th-TH"):"-";
+      text(s,`พบ ${d(r.created_at)} · เสร็จ ${d(r.done_at)}`,.6,6.9,12.1,.3,{fontSize:11,color:"475569"});
+    }
     for(let i=0;i<rows.length;i+=3){
       const s=slide("งานตรวจพบ");
       for(const [j,r] of rows.slice(i,i+3).entries()){
@@ -1120,7 +1142,7 @@ async function exportDashboardPpt(page){
         text(s,r.problem,x+.15,5.6,3.75,1.35,{fontSize:14,valign:"top",fit:"shrink"});
       }
     }
-    if(page==="findings"&&!rows.length)return showToast("ยังไม่มีงานตรวจพบ");
+    if(page==="findings"&&!all.length)return showToast("ยังไม่มีงานตรวจพบ");
     await ppt.writeFile({fileName:`SHERA-${page}-Report.pptx`});
     showToast("ส่งออก PowerPoint แล้ว");
   }catch(e){console.error(e);showToast("ส่งออกไม่สำเร็จ: "+e.message);}
@@ -2066,17 +2088,23 @@ async function load(){
   const {data,error}=await supabaseClient.from(T).select("*").order("created_at",{ascending:false}).limit(200);
   if(error){q("fdList").textContent="โหลดไม่สำเร็จ: "+error.message;return;}
   rows=data;
-  const paths=rows.map(r=>r.photo_path).filter(Boolean);
+  const paths=rows.flatMap(r=>[r.photo_path,r.after_photo_path]).filter(Boolean);
   if(paths.length){
     const {data:u}=await supabaseClient.storage.from("findings").createSignedUrls(paths,3600);
-    rows.forEach(r=>r.url=u?.find(x=>x.path===r.photo_path)?.signedUrl);
+    const link=p=>u?.find(x=>x.path===p)?.signedUrl;
+    rows.forEach(r=>{r.url=link(r.photo_path);r.afterUrl=link(r.after_photo_path);});
   }
   draw();
+}
+function pics(r){
+  const pic=(url,label)=>url?`<figure style="margin:0;flex:1;min-width:0"><img src="${esc(url)}" alt="${label}" style="width:100%;height:160px;object-fit:cover;border-radius:8px"><figcaption style="text-align:center;font-weight:700">${label}</figcaption></figure>`:"";
+  return `<div style="display:flex;gap:6px">${pic(r.url,"ก่อน")}${pic(r.afterUrl,"หลัง")}</div>`+
+    (r.done_at?`<p>✅ ${esc(r.fix_note||"แก้ไขเรียบร้อย")}<br><small>เสร็จ ${new Date(r.done_at).toLocaleString("th-TH")}</small></p>`:"");
 }
 function draw(){
   q("fdCount").textContent=rows.filter(r=>r.status==="ใหม่").length||"";
   const list=rows.filter(r=>r.status===tab&&(!q("fdFilter").value||r.job_type===q("fdFilter").value));
-  q("fdList").innerHTML=list.map(r=>`<div class="panel">${r.url?`<img src="${esc(r.url)}" alt="รูปปัญหา" style="width:100%;height:160px;object-fit:cover;border-radius:8px">`:""}
+  q("fdList").innerHTML=list.map(r=>`<div class="panel">${pics(r)}
   <b>INS-${String(r.no).padStart(3,"0")} · ${{"ด่วน":"🔴","ปกติ":"🟢"}[r.urgency]||"🟡"} ${esc(r.urgency)}</b>
   <div>${esc(r.location)} · ${esc(r.job_type)}</div><p>${esc(r.problem)}</p>
   <small>${new Date(r.created_at).toLocaleString("th-TH")}</small>
