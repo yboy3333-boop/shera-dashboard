@@ -2150,5 +2150,11 @@ supabaseClient.auth.onAuthStateChange(()=>setTimeout(load,500));
   #navBody.collapsed{display:none!important}
 }
 </style>
+<script id="mobile-nav">
+document.getElementById("navBody").addEventListener("click",e=>{
+  if(!e.target.closest(".tab")||window.innerWidth>=1000)return;
+  setTimeout(()=>document.querySelector(".page.active")?.scrollIntoView({behavior:"smooth",block:"start"}),100);
+});
+</script>
 </body>
 </html>
